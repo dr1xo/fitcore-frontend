@@ -12,6 +12,7 @@ import { CuotaDetallePage } from './pages/CuotaDetallePage'
 import { CuotasPage } from './pages/CuotasPage'
 import { HomePage } from './pages/HomePage'
 import { HorariosPage } from './pages/HorariosPage'
+import { InscripcionDetallePage } from './pages/InscripcionDetallePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
@@ -30,8 +31,6 @@ const CUSTOM_PATHS = [
   '/gestion-clases',
 ]
 
-// Login y registro quedan fuera del Layout.
-// El resto de la aplicación requiere sesión.
 export function AppRoutes() {
   return (
     <Routes>
@@ -151,6 +150,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <ClaseDetallePage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/inscripciones/:id"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <InscripcionDetallePage />
               </ProfileGuard>
             }
           />
