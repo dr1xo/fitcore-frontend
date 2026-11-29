@@ -24,6 +24,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PerfilPage } from './pages/PerfilPage'
 import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
 import { ProfesoresPage } from './pages/ProfesoresPage'
+import { RecuperarPasswordPage } from './pages/RecuperarPasswordPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SectionPage } from './pages/SectionPage'
 import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
@@ -50,6 +51,10 @@ export function AppRoutes() {
       <Route element={<GuestOnly />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
+        <Route
+          path="/recuperar-contrasena"
+          element={<RecuperarPasswordPage />}
+        />
       </Route>
 
       <Route element={<RequireSession />}>

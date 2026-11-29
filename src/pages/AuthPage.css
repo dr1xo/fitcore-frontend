@@ -41,6 +41,20 @@
   margin-bottom: 16px;
 }
 
+.auth-card__olvido {
+  margin: -8px 0 16px;
+  font-size: 14px;
+  text-align: right;
+}
+
+.auth-card__olvido a {
+  color: var(--color-primary);
+}
+
+.auth-card__olvido a:hover {
+  text-decoration: underline;
+}
+
 .auth-card__footer {
   margin: 20px 0 0;
   font-size: 14px;
