@@ -1,15 +1,24 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useProfile } from '../hooks/useProfile'
 import type { Usuario } from '../models/usuario'
 import { ApiError } from '../services/api'
-import { actualizarUsuario, getUsuario } from '../services/usuarios'
+import {
+  actualizarUsuario,
+  cambiarPerfil,
+  getUsuario,
+} from '../services/usuarios'
 import { UsuarioDetallePage } from './UsuarioDetallePage'
 
 vi.mock('../services/usuarios', () => ({
   getUsuario: vi.fn(),
   actualizarUsuario: vi.fn(),
+  cambiarPerfil: vi.fn(),
+}))
+vi.mock('../hooks/useProfile', () => ({
+  useProfile: vi.fn(),
 }))
 
 const lucia: Usuario = {
@@ -34,8 +43,20 @@ function renderPage(id = '11') {
 beforeEach(() => {
   vi.mocked(getUsuario).mockReset()
   vi.mocked(actualizarUsuario).mockReset()
+  vi.mocked(cambiarPerfil).mockReset()
   vi.mocked(getUsuario).mockResolvedValue(lucia)
+  vi.mocked(useProfile).mockReturnValue({ profile: 'administracion' })
 })
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+function bloquePerfil() {
+  return screen
+    .getByRole('heading', { name: 'Perfil y permisos' })
+    .closest('section') as HTMLElement
+}
 
 describe('UsuarioDetallePage', () => {
   it('carga los datos por id y los muestra en modo ver (deshabilitados)', async () => {
@@ -46,7 +67,7 @@ describe('UsuarioDetallePage', () => {
     expect(nombre).toHaveValue('Lucía Gómez')
     expect(nombre).toBeDisabled()
     expect(screen.getByLabelText(/Email/)).toHaveValue('lucia@mail.com')
-    expect(screen.getByLabelText(/Perfil/)).toHaveValue('Alumno')
+    expect(screen.getByLabelText(/^Perfil/)).toHaveValue('Alumno')
     expect(screen.getByLabelText(/Estado/)).toHaveValue('true')
     expect(screen.getByLabelText('ID')).toHaveValue('11')
     expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument()
@@ -146,5 +167,97 @@ describe('UsuarioDetallePage', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'Listado' })).toBeInTheDocument()
+  })
+
+  it('el perfil no se puede cambiar desde el formulario Editar', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Editar' }))
+
+    expect(screen.getByLabelText(/^Perfil/)).toBeDisabled()
+  })
+})
+
+describe('Perfil y permisos', () => {
+  it('solo se muestra a Administración', async () => {
+    vi.mocked(useProfile).mockReturnValue({ profile: 'profesor' })
+    renderPage()
+    await screen.findByLabelText(/Nombre/)
+
+    expect(
+      screen.queryByRole('heading', { name: 'Perfil y permisos' }),
+    ).toBeNull()
+  })
+
+  it('el botón se habilita solo al elegir un perfil distinto', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByRole('heading', { name: 'Perfil y permisos' })
+    const boton = within(bloquePerfil()).getByRole('button', {
+      name: 'Cambiar perfil',
+    })
+
+    expect(boton).toBeDisabled()
+    await user.selectOptions(screen.getByLabelText('Nuevo perfil'), 'Profesor')
+    expect(boton).toBeEnabled()
+  })
+
+  it('pide confirmación y, si acepta, llama al PATCH y muestra el perfil nuevo', async () => {
+    const user = userEvent.setup()
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(cambiarPerfil).mockResolvedValue({ ...lucia, perfil: 'Profesor' })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Perfil y permisos' })
+
+    await user.selectOptions(screen.getByLabelText('Nuevo perfil'), 'Profesor')
+    await user.click(
+      within(bloquePerfil()).getByRole('button', { name: 'Cambiar perfil' }),
+    )
+
+    expect(confirmar).toHaveBeenCalledWith(
+      '¿Cambiar el perfil de Lucía Gómez de Alumno a Profesor? Esto cambia lo que puede ver y hacer en el sistema.',
+    )
+    expect(cambiarPerfil).toHaveBeenCalledWith(11, 'Profesor')
+    expect(
+      await screen.findByText('Perfil actualizado correctamente'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Perfil/)).toHaveValue('Profesor')
+    expect(
+      within(bloquePerfil()).getByRole('button', { name: 'Cambiar perfil' }),
+    ).toBeDisabled()
+  })
+
+  it('si no confirma, no cambia nada', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    renderPage()
+    await screen.findByRole('heading', { name: 'Perfil y permisos' })
+
+    await user.selectOptions(screen.getByLabelText('Nuevo perfil'), 'Profesor')
+    await user.click(
+      within(bloquePerfil()).getByRole('button', { name: 'Cambiar perfil' }),
+    )
+
+    expect(cambiarPerfil).not.toHaveBeenCalled()
+  })
+
+  it('muestra el error del back', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(cambiarPerfil).mockRejectedValue(
+      new ApiError('No podés quitarte el perfil de Administración', 409),
+    )
+    renderPage()
+    await screen.findByRole('heading', { name: 'Perfil y permisos' })
+
+    await user.selectOptions(screen.getByLabelText('Nuevo perfil'), 'Profesor')
+    await user.click(
+      within(bloquePerfil()).getByRole('button', { name: 'Cambiar perfil' }),
+    )
+
+    expect(
+      await screen.findByText('No podés quitarte el perfil de Administración'),
+    ).toBeInTheDocument()
   })
 })

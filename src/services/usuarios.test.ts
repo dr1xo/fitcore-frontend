@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiRequest } from './api'
 import { loadSession } from './session'
-import { actualizarUsuario, getUsuario, getUsuarios } from './usuarios'
+import {
+  actualizarUsuario,
+  cambiarPerfil,
+  getUsuario,
+  getUsuarios,
+} from './usuarios'
 
 vi.mock('./api', async (importOriginal) => {
   const original = await importOriginal<typeof import('./api')>()
@@ -97,6 +102,25 @@ describe('actualizarUsuario', () => {
     expect(apiRequest).toHaveBeenCalledWith('/usuarios/11', {
       method: 'PUT',
       body: datos,
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+})
+
+describe('cambiarPerfil', () => {
+  it('llama a PATCH /usuarios/:id/perfil con el perfil y el token', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      data: { id: 11, perfil: 'Profesor' },
+    })
+
+    await expect(cambiarPerfil(11, 'Profesor')).resolves.toEqual({
+      id: 11,
+      perfil: 'Profesor',
+    })
+
+    expect(apiRequest).toHaveBeenCalledWith('/usuarios/11/perfil', {
+      method: 'PATCH',
+      body: { perfil: 'Profesor' },
       headers: { Authorization: 'Bearer token-de-prueba' },
     })
   })
