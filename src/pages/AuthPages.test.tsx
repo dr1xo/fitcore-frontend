@@ -13,6 +13,14 @@ import { fakeToken } from '../test/tokens'
 vi.mock('../services/auth', () => ({
   loginUser: vi.fn(),
   registerUser: vi.fn(),
+  // La página de Clases del alumno pide datos al back: acá quedan esperando.
+  getMiPerfil: vi.fn(() => new Promise(() => {})),
+}))
+vi.mock('../services/clases', () => ({
+  getClases: vi.fn(() => new Promise(() => {})),
+}))
+vi.mock('../services/inscripciones', () => ({
+  getInscripciones: vi.fn(() => new Promise(() => {})),
 }))
 
 const alumna: Usuario = {
