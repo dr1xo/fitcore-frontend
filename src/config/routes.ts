@@ -28,7 +28,7 @@ export const APP_ROUTES: AppRoute[] = [
     path: '/perfil',
     label: 'Mi perfil',
     description: 'Tus datos personales',
-    profiles: ['alumno', 'profesor'],
+    profiles: ALL,
   },
   {
     path: '/mis-clases',

@@ -103,6 +103,16 @@ a {
   color: rgba(255, 255, 255, 0.85);
 }
 
+.header__user:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.header__user:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .header__logout {
   padding: 6px 12px;
   font: inherit;
