@@ -1,3 +1,5 @@
+import { loadSession } from './session'
+
 // La URL del back se configura con la variable de entorno VITE_API_URL.
 // Vite la incorpora al construir el proyecto, así que al cambiarla hay que volver a desplegar.
 export const API_URL = (
@@ -71,6 +73,18 @@ export async function apiRequest<T>(
     return undefined as T
   }
   return (await response.json()) as T
+}
+
+// Encabezado con el token de la sesión, para las rutas que el back protege.
+// Sin sesión, falla con 401 sin llamar al back.
+export function authHeaders(): Record<string, string> {
+  const session = loadSession()
+
+  if (!session) {
+    throw new ApiError('No hay sesión iniciada', 401)
+  }
+
+  return { Authorization: `Bearer ${session.token}` }
 }
 
 export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
