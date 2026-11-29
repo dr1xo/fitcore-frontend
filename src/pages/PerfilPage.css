@@ -1,0 +1,58 @@
+.perfil-card {
+  max-width: 720px;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.perfil-fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+.perfil-fieldset legend {
+  margin-bottom: 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.perfil-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+
+.perfil-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 4px 0 16px;
+}
+
+.perfil-datos dt {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.perfil-datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.perfil-actions {
+  display: flex;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .perfil-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-card {
+    padding: 16px;
+  }
+}
