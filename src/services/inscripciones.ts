@@ -70,3 +70,28 @@ export async function actualizarInscripcion(
 
   return response.data
 }
+
+// POST /inscripciones: 201 si es nueva, 200 si reactiva una cancelada (contrato).
+export async function inscribirse(
+  alumnoId: number,
+  claseId: number,
+): Promise<Inscripcion> {
+  const response = await apiRequest<ItemResponse<Inscripcion>>(
+    '/inscripciones',
+    {
+      method: 'POST',
+      body: { alumnoId, claseId },
+      headers: authHeaders(),
+    },
+  )
+
+  return response.data
+}
+
+// DELETE /inscripciones/:id: la inscripción pasa a cancelada y libera el cupo.
+export async function cancelarInscripcion(id: number): Promise<void> {
+  await apiRequest<void>(`/inscripciones/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  })
+}
