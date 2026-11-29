@@ -1,7 +1,6 @@
 import type { EstadoInscripcion, Inscripcion } from '../models/inscripcion'
 import type { ItemResponse, PaginatedResponse } from '../types/api'
-import { ApiError, apiRequest } from './api'
-import { loadSession } from './session'
+import { apiRequest, authHeaders } from './api'
 
 export interface ActualizarInscripcionDTO {
   alumnoId: number
@@ -16,17 +15,6 @@ export interface InscripcionesQuery {
   alumnoId: string // '' = todos
   claseId: string // '' = todas
   fecha: string // AAAA-MM-DD, '' = cualquier fecha
-}
-
-// El back exige sesión en Inscripciones: se manda el token guardado al iniciar sesión.
-function authHeaders(): Record<string, string> {
-  const session = loadSession()
-
-  if (!session) {
-    throw new ApiError('No hay sesión iniciada', 401)
-  }
-
-  return { Authorization: `Bearer ${session.token}` }
 }
 
 // GET /inscripciones: las más recientes primero.
