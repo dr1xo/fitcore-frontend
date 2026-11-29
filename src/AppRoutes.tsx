@@ -21,6 +21,7 @@ import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
 import { ProfesoresPage } from './pages/ProfesoresPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SectionPage } from './pages/SectionPage'
+import { UsuariosPage } from './pages/UsuariosPage'
 
 // Rutas que tienen su propia pantalla.
 const CUSTOM_PATHS = [
@@ -32,6 +33,7 @@ const CUSTOM_PATHS = [
   '/clases',
   '/gestion-clases',
   '/inscripciones',
+  '/usuarios',
 ]
 
 export function AppRoutes() {
@@ -150,6 +152,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <ClaseDetallePage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/usuarios"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <UsuariosPage />
               </ProfileGuard>
             }
           />
