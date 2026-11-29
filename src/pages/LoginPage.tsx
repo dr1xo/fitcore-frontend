@@ -41,6 +41,9 @@ export function LoginPage() {
             required
             {...form.getFieldProps('password')}
           />
+          <p className="auth-card__olvido">
+            <Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
+          </p>
           {form.status === 'error' && (
             <Alert type="error">{form.message}</Alert>
           )}
