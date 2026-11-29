@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiRequest, ApiError } from './api'
-import { getInscripcion, getInscripciones } from './inscripciones'
+import {
+  cancelarInscripcion,
+  getInscripcion,
+  getInscripciones,
+  inscribirse,
+} from './inscripciones'
 import { loadSession } from './session'
 
 vi.mock('./api', async (importOriginal) => {
@@ -85,6 +90,31 @@ describe('getInscripcion', () => {
 
     expect(apiRequest).toHaveBeenCalledWith('/inscripciones/5', {
       signal: undefined,
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+})
+
+describe('inscribirse y cancelarInscripcion', () => {
+  it('inscribirse llama a POST con alumnoId y claseId y el token', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ data: { id: 9 } })
+
+    await expect(inscribirse(1, 4)).resolves.toEqual({ id: 9 })
+
+    expect(apiRequest).toHaveBeenCalledWith('/inscripciones', {
+      method: 'POST',
+      body: { alumnoId: 1, claseId: 4 },
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+
+  it('cancelarInscripcion llama a DELETE con el token', async () => {
+    vi.mocked(apiRequest).mockResolvedValue(undefined)
+
+    await cancelarInscripcion(9)
+
+    expect(apiRequest).toHaveBeenCalledWith('/inscripciones/9', {
+      method: 'DELETE',
       headers: { Authorization: 'Bearer token-de-prueba' },
     })
   })
