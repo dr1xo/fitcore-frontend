@@ -146,6 +146,14 @@ export function ClasesPage() {
         Buscá una clase y consultá su profesor, cupos y horarios.
       </p>
 
+    {basePath === '/gestion-clases' && (
+  <div className="clases-detail-toolbar">
+    <Link className="clases-action" to="/gestion-clases/nueva">
+      Nueva clase
+    </Link>
+  </div>
+)}
+
       <div className="clases-toolbar">
         <div>
           <span className="clases-field-label">Buscar clase</span>

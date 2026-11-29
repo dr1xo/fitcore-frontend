@@ -93,3 +93,26 @@ export async function actualizarClase(
 
   return response.data
 }
+
+export interface CrearClaseDTO extends ActualizarClaseDTO {
+  horarios: Pick<
+    Horario,
+    'diaSemana' | 'horaInicio' | 'horaFin'
+  >[]
+}
+
+export async function crearClase(
+  datos: CrearClaseDTO,
+  signal?: AbortSignal,
+): Promise<ClaseDetalle> {
+  const response = await apiRequest<ItemResponse<ClaseDetalle>>(
+    '/clases',
+    {
+      method: 'POST',
+      body: datos,
+      signal,
+    },
+  )
+
+  return response.data
+}
