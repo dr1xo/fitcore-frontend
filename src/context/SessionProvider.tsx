@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import type { Usuario } from '../models/usuario'
 import { loginUser, registerUser, type Session } from '../services/auth'
 import { clearSession, loadSession, saveSession } from '../services/session'
 import { SessionContext } from './SessionContext'
@@ -20,6 +21,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     start(await registerUser(nombre, email, password))
   }
 
+  // Mantiene el token y reemplaza solo los datos del usuario.
+  function actualizarUsuario(usuario: Usuario) {
+    if (!session) return
+    start({ ...session, usuario })
+  }
+
   function logout() {
     clearSession()
     setSession(null)
@@ -33,6 +40,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
+        actualizarUsuario,
       }}
     >
       {children}
