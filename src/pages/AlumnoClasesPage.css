@@ -1,0 +1,27 @@
+/* Estilos compartidos por las pantallas del alumno: Clases y Mis reservas. */
+.alumno-accion {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.clase-llena td {
+  color: var(--color-muted);
+}
+
+.inscripcion-estado {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.inscripcion-estado--activa {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.inscripcion-estado--cancelada {
+  color: #6b7280;
+  background: #f3f4f6;
+}

@@ -1,6 +1,6 @@
 import type { ItemResponse } from '../types/api'
 import type { Usuario } from '../models/usuario'
-import { ApiError, apiRequest } from './api'
+import { ApiError, apiRequest, authHeaders } from './api'
 
 // Respuesta de POST /auth/login y POST /auth/register (contrato de la API).
 export interface Session {
@@ -34,4 +34,18 @@ export function registerUser(
   password: string,
 ): Promise<Session> {
   return postSession('/auth/register', { nombre, email, password })
+}
+
+// GET /auth/me: el usuario de la sesión, con el id de su perfil de alumno o profesor.
+export interface MiPerfil extends Usuario {
+  alumnoId?: number
+  profesorId?: number
+}
+
+export async function getMiPerfil(signal?: AbortSignal): Promise<MiPerfil> {
+  const response = await apiRequest<ItemResponse<MiPerfil>>('/auth/me', {
+    signal,
+    headers: authHeaders(),
+  })
+  return response.data
 }

@@ -7,6 +7,7 @@ import { APP_ROUTES } from './config/routes'
 import { AlumnoDetallePage } from './pages/AlumnoDetallePage'
 import { AlumnosPage } from './pages/AlumnosPage'
 import { ClaseDetallePage } from './pages/ClaseDetallePage'
+import { ClasesDisponiblesPage } from './pages/ClasesDisponiblesPage'
 import { ClasesPage } from './pages/ClasesPage'
 import { CuotaDetallePage } from './pages/CuotaDetallePage'
 import { CuotasPage } from './pages/CuotasPage'
@@ -16,6 +17,7 @@ import { HorariosPage } from './pages/HorariosPage'
 import { InscripcionDetallePage } from './pages/InscripcionDetallePage'
 import { InscripcionesPage } from './pages/InscripcionesPage'
 import { LoginPage } from './pages/LoginPage'
+import { MisInscripcionesPage } from './pages/MisInscripcionesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
 import { ProfesoresPage } from './pages/ProfesoresPage'
@@ -36,6 +38,7 @@ const CUSTOM_PATHS = [
   '/gestion-clases',
   '/inscripciones',
   '/usuarios',
+  '/mis-reservas',
 ]
 
 export function AppRoutes() {
@@ -126,7 +129,16 @@ export function AppRoutes() {
             path="/clases"
             element={
               <ProfileGuard profiles={['alumno']}>
-                <ClasesPage />
+                <ClasesDisponiblesPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/mis-reservas"
+            element={
+              <ProfileGuard profiles={['alumno']}>
+                <MisInscripcionesPage />
               </ProfileGuard>
             }
           />
