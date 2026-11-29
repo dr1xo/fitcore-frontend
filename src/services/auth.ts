@@ -49,3 +49,21 @@ export async function getMiPerfil(signal?: AbortSignal): Promise<MiPerfil> {
   })
   return response.data
 }
+
+export interface ActualizarMiPerfilDTO {
+  nombre: string
+  email: string
+  password?: string // opcional: si no se manda, no cambia
+}
+
+// PUT /auth/me: el usuario de la sesión modifica sus propios datos.
+export async function actualizarMiPerfil(
+  datos: ActualizarMiPerfilDTO,
+): Promise<MiPerfil> {
+  const response = await apiRequest<ItemResponse<MiPerfil>>('/auth/me', {
+    method: 'PUT',
+    body: datos,
+    headers: authHeaders(),
+  })
+  return response.data
+}
