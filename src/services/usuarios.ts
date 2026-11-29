@@ -63,3 +63,20 @@ export async function actualizarUsuario(
 
   return response.data
 }
+
+// PATCH /usuarios/:id/perfil: cambia solo el perfil (permisos) del usuario.
+export async function cambiarPerfil(
+  id: number,
+  perfil: PerfilUsuario,
+): Promise<Usuario> {
+  const response = await apiRequest<ItemResponse<Usuario>>(
+    `/usuarios/${id}/perfil`,
+    {
+      method: 'PATCH',
+      body: { perfil },
+      headers: authHeaders(),
+    },
+  )
+
+  return response.data
+}
