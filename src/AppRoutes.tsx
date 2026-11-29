@@ -21,6 +21,7 @@ import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
 import { ProfesoresPage } from './pages/ProfesoresPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SectionPage } from './pages/SectionPage'
+import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
 import { UsuariosPage } from './pages/UsuariosPage'
 
 // Rutas que tienen su propia pantalla.
@@ -161,6 +162,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <UsuariosPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/usuarios/:id"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <UsuarioDetallePage />
               </ProfileGuard>
             }
           />

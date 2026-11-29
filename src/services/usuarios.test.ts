@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiRequest } from './api'
 import { loadSession } from './session'
-import { getUsuarios } from './usuarios'
+import { actualizarUsuario, getUsuario, getUsuarios } from './usuarios'
 
 vi.mock('./api', async (importOriginal) => {
   const original = await importOriginal<typeof import('./api')>()
@@ -63,5 +63,41 @@ describe('getUsuarios', () => {
 
     await expect(getUsuarios(consulta)).rejects.toMatchObject({ status: 401 })
     expect(apiRequest).not.toHaveBeenCalled()
+  })
+})
+
+describe('getUsuario', () => {
+  it('pide el detalle por id mandando el token', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ data: { id: 13 } })
+
+    await expect(getUsuario('13')).resolves.toEqual({ id: 13 })
+
+    expect(apiRequest).toHaveBeenCalledWith('/usuarios/13', {
+      signal: undefined,
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+})
+
+describe('actualizarUsuario', () => {
+  it('llama a PUT con los datos y el token', async () => {
+    const datos = {
+      nombre: 'Lucía Gómez',
+      email: 'lucia@mail.com',
+      perfil: 'Alumno' as const,
+      activo: false,
+    }
+    vi.mocked(apiRequest).mockResolvedValue({ data: { id: 11, ...datos } })
+
+    await expect(actualizarUsuario(11, datos)).resolves.toEqual({
+      id: 11,
+      ...datos,
+    })
+
+    expect(apiRequest).toHaveBeenCalledWith('/usuarios/11', {
+      method: 'PUT',
+      body: datos,
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
   })
 })
