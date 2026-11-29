@@ -1,5 +1,5 @@
 import type { PerfilUsuario, Usuario } from '../models/usuario'
-import type { PaginatedResponse } from '../types/api'
+import type { ItemResponse, PaginatedResponse } from '../types/api'
 import { apiRequest, authHeaders } from './api'
 
 export interface UsuariosQuery {
@@ -28,4 +28,38 @@ export async function getUsuarios(
     signal,
     headers: authHeaders(),
   })
+}
+
+export interface ActualizarUsuarioDTO {
+  nombre: string
+  email: string
+  perfil: PerfilUsuario
+  activo: boolean
+}
+
+// GET /usuarios/:id
+export async function getUsuario(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Usuario> {
+  const response = await apiRequest<ItemResponse<Usuario>>(
+    `/usuarios/${encodeURIComponent(id)}`,
+    { signal, headers: authHeaders() },
+  )
+
+  return response.data
+}
+
+// PUT /usuarios/:id: password es opcional en el contrato y acá no se cambia.
+export async function actualizarUsuario(
+  id: number,
+  datos: ActualizarUsuarioDTO,
+): Promise<Usuario> {
+  const response = await apiRequest<ItemResponse<Usuario>>(`/usuarios/${id}`, {
+    method: 'PUT',
+    body: datos,
+    headers: authHeaders(),
+  })
+
+  return response.data
 }
