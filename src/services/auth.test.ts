@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiRequest } from './api'
-import { actualizarMiPerfil, getMiPerfil } from './auth'
+import { ApiError, apiRequest } from './api'
+import { actualizarMiPerfil, getMiPerfil, solicitarRecuperacion } from './auth'
 import { loadSession } from './session'
 
 vi.mock('./api', async (importOriginal) => {
@@ -53,5 +53,36 @@ describe('Mi perfil (/auth/me)', () => {
       body: datos,
       headers: { Authorization: 'Bearer token-de-prueba' },
     })
+  })
+})
+
+describe('solicitarRecuperacion (/auth/forgot-password)', () => {
+  it('manda el email sin token y devuelve el mensaje del back', async () => {
+    const mensaje =
+      'Si el email está registrado, vas a recibir las instrucciones para recuperar la contraseña.'
+    vi.mocked(apiRequest).mockResolvedValue({ data: { mensaje } })
+
+    await expect(solicitarRecuperacion('lucia@mail.com')).resolves.toBe(mensaje)
+
+    expect(apiRequest).toHaveBeenCalledWith('/auth/forgot-password', {
+      method: 'POST',
+      body: { email: 'lucia@mail.com' },
+    })
+  })
+
+  it('deja pasar los errores del back y traduce la falta de conexión', async () => {
+    vi.mocked(apiRequest).mockRejectedValueOnce(
+      new ApiError('email no tiene un formato válido', 400),
+    )
+    await expect(solicitarRecuperacion('x')).rejects.toMatchObject({
+      status: 400,
+    })
+
+    vi.mocked(apiRequest).mockRejectedValueOnce(
+      new TypeError('Failed to fetch'),
+    )
+    await expect(solicitarRecuperacion('x@mail.com')).rejects.toThrow(
+      'No se pudo conectar con el servidor.',
+    )
   })
 })
