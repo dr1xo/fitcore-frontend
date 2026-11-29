@@ -7,6 +7,7 @@ import { APP_ROUTES } from './config/routes'
 import { AlumnoDetallePage } from './pages/AlumnoDetallePage'
 import { AlumnosPage } from './pages/AlumnosPage'
 import { ClaseDetallePage } from './pages/ClaseDetallePage'
+import { ClaseNuevaPage } from './pages/ClaseNuevaPage'
 import { ClasesPage } from './pages/ClasesPage'
 import { CuotaDetallePage } from './pages/CuotaDetallePage'
 import { CuotasPage } from './pages/CuotasPage'
@@ -16,6 +17,7 @@ import { HorariosPage } from './pages/HorariosPage'
 import { InscripcionDetallePage } from './pages/InscripcionDetallePage'
 import { InscripcionesPage } from './pages/InscripcionesPage'
 import { LoginPage } from './pages/LoginPage'
+import { MisClasesPage } from './pages/MisClasesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
 import { ProfesoresPage } from './pages/ProfesoresPage'
@@ -23,9 +25,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { SectionPage } from './pages/SectionPage'
 import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
 import { UsuariosPage } from './pages/UsuariosPage'
-import { ClaseNuevaPage } from './pages/ClaseNuevaPage'
 
-// Rutas que tienen su propia pantalla.
 const CUSTOM_PATHS = [
   '/',
   '/gestion-alumnos',
@@ -34,6 +34,7 @@ const CUSTOM_PATHS = [
   '/horarios',
   '/clases',
   '/gestion-clases',
+  '/mis-clases',
   '/inscripciones',
   '/usuarios',
 ]
@@ -132,15 +133,6 @@ export function AppRoutes() {
           />
 
           <Route
-  path="/gestion-clases/nueva"
-  element={
-    <ProfileGuard profiles={['administracion']}>
-      <ClaseNuevaPage />
-    </ProfileGuard>
-  }
-/>
-
-          <Route
             path="/clases/:id"
             element={
               <ProfileGuard profiles={['alumno']}>
@@ -150,10 +142,28 @@ export function AppRoutes() {
           />
 
           <Route
+            path="/mis-clases"
+            element={
+              <ProfileGuard profiles={['profesor']}>
+                <MisClasesPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
             path="/gestion-clases"
             element={
               <ProfileGuard profiles={['administracion']}>
                 <ClasesPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/gestion-clases/nueva"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <ClaseNuevaPage />
               </ProfileGuard>
             }
           />

@@ -1,0 +1,29 @@
+.mis-clases-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.mis-clases-heading h2 {
+  margin-bottom: 0.4rem;
+}
+
+.mis-clases-heading p {
+  margin: 0;
+}
+
+.mis-clases-detail {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d1d5db;
+}
+
+.mis-clases-detail h3 {
+  margin: 1rem 0;
+}
+
+.mis-clases-detail > .clases-action {
+  margin-top: 0.75rem;
+}
