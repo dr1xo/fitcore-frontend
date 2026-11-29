@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { ExportarClasesButton } from '../components/ExportarClasesButton'
 import {
   Alert,
   Pagination,
@@ -146,13 +147,22 @@ export function ClasesPage() {
         Buscá una clase y consultá su profesor, cupos y horarios.
       </p>
 
-    {basePath === '/gestion-clases' && (
-  <div className="clases-detail-toolbar">
-    <Link className="clases-action" to="/gestion-clases/nueva">
-      Nueva clase
-    </Link>
-  </div>
-)}
+      {basePath === '/gestion-clases' && (
+        <div className="clases-detail-toolbar clases-export-toolbar">
+          <Link className="clases-action" to="/gestion-clases/nueva">
+            Nueva clase
+          </Link>
+
+          <ExportarClasesButton
+            query={{
+              ...query,
+              search: searchText.trim(),
+              tipo: tipoText.trim(),
+            }}
+            disabled={loading || Boolean(error)}
+          />
+        </div>
+      )}
 
       <div className="clases-toolbar">
         <div>
@@ -295,13 +305,18 @@ export function ClasesPage() {
                           {clase.nombre}
                         </Link>
                       </td>
+
                       <td>{clase.tipo}</td>
+
                       <td>
                         {clase.profesor.apellido},{' '}
                         {clase.profesor.nombre}
                       </td>
+
                       <td>{clase.cupoMaximo}</td>
+
                       <td>{clase.cuposOcupados}</td>
+
                       <td>
                         <span
                           className={`clases-cupo ${
