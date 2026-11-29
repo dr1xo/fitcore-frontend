@@ -23,6 +23,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { SectionPage } from './pages/SectionPage'
 import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
 import { UsuariosPage } from './pages/UsuariosPage'
+import { ClaseNuevaPage } from './pages/ClaseNuevaPage'
 
 // Rutas que tienen su propia pantalla.
 const CUSTOM_PATHS = [
@@ -129,6 +130,15 @@ export function AppRoutes() {
               </ProfileGuard>
             }
           />
+
+          <Route
+  path="/gestion-clases/nueva"
+  element={
+    <ProfileGuard profiles={['administracion']}>
+      <ClaseNuevaPage />
+    </ProfileGuard>
+  }
+/>
 
           <Route
             path="/clases/:id"
