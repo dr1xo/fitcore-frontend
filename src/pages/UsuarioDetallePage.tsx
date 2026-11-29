@@ -7,9 +7,14 @@ import {
   SelectField,
   Spinner,
 } from '../components/ui'
+import { useProfile } from '../hooks/useProfile'
 import type { PerfilUsuario, Usuario } from '../models/usuario'
 import { ApiError } from '../services/api'
-import { actualizarUsuario, getUsuario } from '../services/usuarios'
+import {
+  actualizarUsuario,
+  cambiarPerfil,
+  getUsuario,
+} from '../services/usuarios'
 import { email, required } from '../utils/validators'
 import './UsuarioDetallePage.css'
 
@@ -79,6 +84,10 @@ export function UsuarioDetallePage() {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [exito, setExito] = useState<string | null>(null)
+  const { profile } = useProfile()
+  // Perfil elegido en el bloque "Perfil y permisos" ('' = todavía no se tocó).
+  const [nuevoPerfil, setNuevoPerfil] = useState('')
+  const [cambiandoPerfil, setCambiandoPerfil] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -87,6 +96,7 @@ export function UsuarioDetallePage() {
       .then((usuario) => {
         setCarga({ id, usuario })
         setValores(valoresDe(usuario))
+        setNuevoPerfil(usuario.perfil)
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -142,12 +152,14 @@ export function UsuarioDetallePage() {
       const actualizado = await actualizarUsuario(usuario.id, {
         nombre: valores.nombre.trim(),
         email: valores.email.trim(),
-        perfil: valores.perfil as PerfilUsuario,
+        // El perfil se cambia en "Perfil y permisos"; acá se manda el actual.
+        perfil: usuario.perfil,
         activo: valores.activo === 'true',
       })
 
       setCarga({ id, usuario: actualizado })
       setValores(valoresDe(actualizado))
+      setNuevoPerfil(actualizado.perfil)
       setEditando(false)
       setExito('Usuario actualizado correctamente')
     } catch (error: unknown) {
@@ -158,6 +170,38 @@ export function UsuarioDetallePage() {
       )
     } finally {
       setGuardando(false)
+    }
+  }
+
+  async function confirmarCambioDePerfil() {
+    if (!usuario || !nuevoPerfil || nuevoPerfil === usuario.perfil) return
+
+    const confirmado = window.confirm(
+      `¿Cambiar el perfil de ${usuario.nombre} de ${usuario.perfil} a ${nuevoPerfil}? Esto cambia lo que puede ver y hacer en el sistema.`,
+    )
+    if (!confirmado) return
+
+    setCambiandoPerfil(true)
+    setError(null)
+    setExito(null)
+
+    try {
+      const actualizado = await cambiarPerfil(
+        usuario.id,
+        nuevoPerfil as PerfilUsuario,
+      )
+      setCarga({ id, usuario: actualizado })
+      setValores(valoresDe(actualizado))
+      setNuevoPerfil(actualizado.perfil)
+      setExito('Perfil actualizado correctamente')
+    } catch (error: unknown) {
+      setError(
+        error instanceof ApiError
+          ? error.message
+          : 'No se pudo cambiar el perfil.',
+      )
+    } finally {
+      setCambiandoPerfil(false)
     }
   }
 
@@ -215,9 +259,8 @@ export function UsuarioDetallePage() {
                 label="Perfil"
                 options={PERFILES}
                 value={valores.perfil}
-                error={errores.perfil}
-                required
-                onChange={(event) => cambiar('perfil', event.target.value)}
+                // Solo lectura: se cambia en "Perfil y permisos", con confirmación.
+                disabled
               />
               <SelectField
                 name="activo"
@@ -253,6 +296,36 @@ export function UsuarioDetallePage() {
             )}
           </div>
         </form>
+      )}
+
+      {usuario && profile === 'administracion' && (
+        <section className="usuario-detalle-card">
+          <h2 className="usuario-detalle-subtitulo">Perfil y permisos</h2>
+          <p className="usuario-detalle-ayuda">
+            El perfil define a qué secciones puede entrar el usuario. Perfil
+            actual: <strong>{usuario.perfil}</strong>.
+          </p>
+
+          <div className="usuario-detalle-perfil">
+            <SelectField
+              name="nuevoPerfil"
+              label="Nuevo perfil"
+              options={PERFILES}
+              value={nuevoPerfil}
+              disabled={cambiandoPerfil || editando}
+              onChange={(event) => setNuevoPerfil(event.target.value)}
+            />
+            <Button
+              loading={cambiandoPerfil}
+              disabled={
+                editando || !nuevoPerfil || nuevoPerfil === usuario.perfil
+              }
+              onClick={confirmarCambioDePerfil}
+            >
+              Cambiar perfil
+            </Button>
+          </div>
+        </section>
       )}
     </section>
   )

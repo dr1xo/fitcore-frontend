@@ -37,6 +37,31 @@
   margin-top: 8px;
 }
 
+.usuario-detalle-subtitulo {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.usuario-detalle-ayuda {
+  margin: 0 0 16px;
+  color: var(--color-muted);
+}
+
+.usuario-detalle-perfil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.usuario-detalle-perfil .field {
+  flex: 0 1 280px;
+}
+
+.usuario-detalle-perfil .btn {
+  margin-bottom: 16px;
+}
+
 @media (max-width: 600px) {
   .usuario-detalle-grid {
     grid-template-columns: 1fr;
