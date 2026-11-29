@@ -61,6 +61,12 @@ export const APP_ROUTES: AppRoute[] = [
     profiles: ['administracion'],
   },
   {
+    path: '/inscripciones',
+    label: 'Inscripciones',
+    description: 'Listado, búsqueda y detalle de inscripciones',
+    profiles: ['administracion'],
+  },
+  {
     path: '/gestion-clases',
     label: 'Gestión de clases',
     description: 'Horarios, cupos y disciplinas',

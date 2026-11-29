@@ -14,6 +14,7 @@ import { HomePage } from './pages/HomePage'
 import { HorarioDetallePage } from './pages/HorarioDetallePage'
 import { HorariosPage } from './pages/HorariosPage'
 import { InscripcionDetallePage } from './pages/InscripcionDetallePage'
+import { InscripcionesPage } from './pages/InscripcionesPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
@@ -30,6 +31,7 @@ const CUSTOM_PATHS = [
   '/horarios',
   '/clases',
   '/gestion-clases',
+  '/inscripciones',
 ]
 
 export function AppRoutes() {
@@ -148,6 +150,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <ClaseDetallePage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/inscripciones"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <InscripcionesPage />
               </ProfileGuard>
             }
           />
