@@ -11,6 +11,7 @@ import { ClasesPage } from './pages/ClasesPage'
 import { CuotaDetallePage } from './pages/CuotaDetallePage'
 import { CuotasPage } from './pages/CuotasPage'
 import { HomePage } from './pages/HomePage'
+import { HorarioDetallePage } from './pages/HorarioDetallePage'
 import { HorariosPage } from './pages/HorariosPage'
 import { InscripcionDetallePage } from './pages/InscripcionDetallePage'
 import { LoginPage } from './pages/LoginPage'
@@ -110,10 +111,7 @@ export function AppRoutes() {
             path="/horarios/:id"
             element={
               <ProfileGuard profiles={['administracion']}>
-                <SectionPage
-                  title="Detalle de horario"
-                  description="Detalle del horario seleccionado"
-                />
+                <HorarioDetallePage />
               </ProfileGuard>
             }
           />
