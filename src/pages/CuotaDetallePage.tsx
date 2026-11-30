@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { CuotaEstadoBadge } from '../components/CuotaEstadoBadge'
 import {
   Alert,
   Button,
@@ -244,9 +245,7 @@ export function CuotaDetallePage() {
         <>
           <h1 className="page-title">Cuota {formatPeriodo(cuota.periodo)}</h1>
           <p className="page-subtitle">
-            <span className={`badge badge--${cuota.estado}`}>
-              {CUOTA_ESTADO_LABEL[cuota.estado]}
-            </span>
+            <CuotaEstadoBadge estado={cuota.estado} />
           </p>
 
           <CuotaForm
