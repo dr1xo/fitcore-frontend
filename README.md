@@ -1,4 +1,143 @@
-# Fitcore (Frontend)
+# FitCore Frontend
+
+Aplicación web del prototipo FitCore para gestionar un gimnasio: usuarios, alumnos, profesores, clases, horarios, inscripciones, cuotas y pagos.
+
+Cada perfil ve sus propias pantallas:
+
+- **Administración**: dashboard con estadísticas, altas, bajas y modificaciones de todas las entidades, y reportes en PDF.
+- **Profesor**: sus clases asignadas.
+- **Alumno**: clases disponibles para inscribirse, sus reservas, sus cuotas y sus datos.
+
+Los datos salen de la API REST de [fitcore-backend](https://github.com/SantiagoLares/fitcore-backend).
+
+## Links
+
+| Qué                    | Dónde                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Sitio publicado        | [fabulous-salmiakki-1dfc91.netlify.app](https://fabulous-salmiakki-1dfc91.netlify.app)                              |
+| API publicada (Render) | `https://fitcore-backend-sif7.onrender.com/api/v1`                                                                  |
+| Repositorio del back   | [SantiagoLares/fitcore-backend](https://github.com/SantiagoLares/fitcore-backend)                                   |
+| Contrato de la API     | [docs/contrato-api.md](https://github.com/SantiagoLares/fitcore-backend/blob/develop/docs/contrato-api.md) del back |
+
+> La API está en el plan gratuito de Render: si estuvo un rato sin uso, el primer pedido puede tardar hasta un minuto en responder.
+
+## Tecnologías
+
+- [React 19](https://react.dev) y [TypeScript](https://www.typescriptlang.org).
+- [Vite](https://vite.dev) para el servidor de desarrollo y la construcción.
+- [React Router](https://reactrouter.com) para las rutas y las pantallas por perfil.
+- [jsPDF](https://github.com/parallax/jsPDF) y jspdf-autotable para los reportes en PDF.
+- [Vitest](https://vitest.dev) y [Testing Library](https://testing-library.com) para los tests.
+- ESLint y Prettier para revisar el código y darle formato.
+- [Netlify](https://www.netlify.com) para el deploy.
+
+## Requisitos
+
+- **Node.js 22** (Vite necesita 20.19 o superior, o 22.12 o superior; Netlify construye con Node 22).
+- npm (viene con Node).
+- Git.
+- El **back corriendo en local** (ver su README) para poder iniciar sesión y ver datos.
+
+Comprobar las versiones instaladas:
+
+```powershell
+node --version
+npm --version
+git --version
+```
+
+## Cómo levantarlo en local
+
+### 1. Levantar el back
+
+Seguir el README de [fitcore-backend](https://github.com/SantiagoLares/fitcore-backend). Tiene que quedar corriendo en `http://localhost:3000`, con `CORS_ORIGIN=http://localhost:5173` en su `.env` (es el valor de su `sample.env`).
+
+### 2. Clonar el repositorio
+
+En otra carpeta y otra terminal, para obtener la versión de integración:
+
+```powershell
+git clone --branch dev https://github.com/dr1xo/fitcore-frontend.git
+cd fitcore-frontend
+```
+
+### 3. Instalar las dependencias
+
+```powershell
+npm ci
+```
+
+### 4. Configurar las variables de entorno
+
+Crear `.env` a partir de `sample.env`, sin sobrescribir uno existente:
+
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item sample.env .env
+}
+```
+
+`sample.env` ya apunta al back local (`http://localhost:3000/api/v1`), así que para desarrollar no hace falta cambiar nada. Más detalle en [Variables de entorno](#variables-de-entorno).
+
+### 5. Iniciar el front
+
+```powershell
+npm run dev
+```
+
+La terminal tiene que quedar abierta. Vite muestra la dirección:
+
+```text
+➜  Local:   http://localhost:5173/
+```
+
+### 6. Comprobar que funciona
+
+1. Abrir `http://localhost:5173` en el navegador: aparece la pantalla de **Iniciar sesión**.
+2. Iniciar sesión con alguno de los [usuarios de prueba](#usuarios-de-prueba), por ejemplo `admin@fitcore.com` / `secreto123`.
+3. Adentro de la aplicación, en el pie de la página tiene que decir **Servidor conectado**. Si dice _Sin conexión con el servidor_, o si el login responde con un error de conexión, ver [Comprobar que el front y el back se conectan](#comprobar-que-el-front-y-el-back-se-conectan).
+
+## Scripts
+
+| Comando                | Para qué sirve                                                       |
+| ---------------------- | -------------------------------------------------------------------- |
+| `npm run dev`          | Levanta el servidor de desarrollo en `http://localhost:5173`         |
+| `npm run build`        | Revisa los tipos con TypeScript y construye el sitio en `dist`       |
+| `npm run preview`      | Sirve la versión construida (`dist`) para probarla antes de publicar |
+| `npm run test`         | Corre todos los tests una vez                                        |
+| `npm run test:watch`   | Corre los tests y los repite al guardar cambios                      |
+| `npm run lint`         | Revisa el código con ESLint                                          |
+| `npm run lint:fix`     | Corrige automáticamente lo que ESLint puede arreglar                 |
+| `npm run format`       | Aplica el formato de Prettier a todos los archivos                   |
+| `npm run format:check` | Comprueba el formato sin modificar archivos                          |
+
+## Tests
+
+```powershell
+npm run test
+```
+
+Los tests están al lado de cada archivo (`LoginPage.tsx` → `LoginPage.test.tsx`) y no necesitan el back: los pedidos a la API se simulan. La configuración común está en `src/test/setup.ts`.
+
+## Estructura del proyecto
+
+| Carpeta o archivo         | Contenido                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `src/main.tsx`            | Punto de entrada: monta la aplicación                                               |
+| `src/AppRoutes.tsx`       | Todas las rutas y qué perfil puede entrar a cada una                                |
+| `src/config/routes.ts`    | Secciones del menú lateral por perfil                                               |
+| `src/pages`               | Una pantalla por archivo (listados, detalles, formularios de alta)                  |
+| `src/components`          | Componentes de la aplicación: guards de sesión, botones de exportar a PDF           |
+| `src/components/ui`       | Componentes reutilizables (ver [Componentes compartidos](#componentes-compartidos)) |
+| `src/components/layout`   | Encabezado, menú lateral, pie y estado de la conexión con el back                   |
+| `src/services`            | Pedidos a la API, uno por entidad (`api.ts` tiene la base común)                    |
+| `src/context`             | Sesión del usuario (token y datos), guardada en el navegador                        |
+| `src/hooks`               | `useForm`, `useSession` y `useProfile`                                              |
+| `src/models`, `src/types` | Tipos de las entidades y de las respuestas de la API                                |
+| `src/utils`               | Formato de fechas y montos, búsqueda y validadores                                  |
+| `src/test`                | Configuración y utilidades de los tests                                             |
+| `netlify.toml`            | Configuración del deploy en Netlify                                                 |
+| `sample.env`              | Ejemplo de variables de entorno                                                     |
 
 ## Usuarios de prueba
 
@@ -183,14 +322,23 @@ Salvo `required`, ignoran los campos vacíos: para un campo obligatorio se combi
 | -------------- | ------------------------------------------- | ------------------------------------ |
 | `VITE_API_URL` | URL base de la API del back (con `/api/v1`) | `https://mi-api.onrender.com/api/v1` |
 
-- En desarrollo, copiá `.env.example` como `.env`. Por defecto apunta a `http://localhost:3000/api/v1`.
-- El archivo `.env` no se sube al repositorio.
+El archivo de ejemplo es `sample.env`:
+
+```dotenv
+VITE_API_URL=http://localhost:3000/api/v1
+```
+
+- En desarrollo, copiá `sample.env` como `.env` (ver [Cómo levantarlo en local](#4-configurar-las-variables-de-entorno)). Si no hay `.env`, el front usa igual `http://localhost:3000/api/v1`.
+- Para probar el front local contra la API publicada, poné en `.env` la URL de Render: `VITE_API_URL=https://fitcore-backend-sif7.onrender.com/api/v1`.
+- El archivo `.env` no se sube al repositorio. `sample.env` sí, porque no tiene datos secretos.
 - Vite incorpora la variable al **construir** el proyecto. Si se cambia en Netlify, hay que volver a desplegar para que tenga efecto.
 - La URL se usa desde `src/services/api.ts`, que ofrece `apiGet` y `apiRequest` para hablar con el back.
 
 ## Deploy
 
-El front se publica en Netlify con deploy automático: cada cambio que llega a la rama `main` genera una nueva versión del sitio.
+El front está publicado en **[fabulous-salmiakki-1dfc91.netlify.app](https://fabulous-salmiakki-1dfc91.netlify.app)** y usa la API de Render (`https://fitcore-backend-sif7.onrender.com/api/v1`).
+
+Netlify tiene deploy automático: cada cambio que llega a la rama `main` genera una nueva versión del sitio.
 
 La configuración está en `netlify.toml`: comando de construcción (`npm run build`), carpeta publicada (`dist`) y una redirección para que las rutas de la aplicación (por ejemplo `/clases`) funcionen al recargar la página.
 
@@ -213,7 +361,7 @@ Después de cambiarla, reiniciar el back.
 
 ### Comprobar que el front y el back se conectan
 
-En el pie de la página aparece el estado de la conexión con el servidor:
+Después de iniciar sesión, en el pie de la página aparece el estado de la conexión con el servidor:
 
 | Mensaje                        | Significado                                          |
 | ------------------------------ | ---------------------------------------------------- |
@@ -226,3 +374,17 @@ Si aparece `Sin conexión con el servidor`, revisar en este orden:
 2. Que abrir `<VITE_API_URL>/health` en el navegador muestre `{"status":"ok", ...}`.
 3. Que `CORS_ORIGIN` del back sea exactamente la URL del front.
 4. En el navegador, abrir las herramientas de desarrollo (F12) y mirar la pestaña **Console**: un error `blocked by CORS policy` confirma que el problema es el paso 3.
+
+## Flujo de trabajo
+
+Cada integrante trabaja en su rama `alumno/nombre` y abre un pull request hacia `dev`.
+
+`dev` reúne los cambios del equipo. `main` se usa para las versiones validadas: lo que llega a `main` se publica en Netlify.
+
+## Equipo
+
+- Agustín Cepeda.
+- Santiago Lares.
+- Rodrigo Copreni.
+- Juan Ramírez.
+- Agustín Pascuali.
