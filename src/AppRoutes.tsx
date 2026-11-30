@@ -98,6 +98,15 @@ export function AppRoutes() {
           />
 
           <Route
+            path="/cuotas/:id"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <CuotaDetallePage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
             path="/profesores"
             element={
               <ProfileGuard profiles={['administracion']}>
