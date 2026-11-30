@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiRequest, ApiError } from './api'
+import { apiRequest, apiRequestConEstado, ApiError } from './api'
 import {
   cancelarInscripcion,
+  crearInscripcion,
   getInscripcion,
   getInscripciones,
   inscribirse,
@@ -10,7 +11,7 @@ import { loadSession } from './session'
 
 vi.mock('./api', async (importOriginal) => {
   const original = await importOriginal<typeof import('./api')>()
-  return { ...original, apiRequest: vi.fn() }
+  return { ...original, apiRequest: vi.fn(), apiRequestConEstado: vi.fn() }
 })
 
 vi.mock('./session', () => ({
@@ -116,6 +117,38 @@ describe('inscribirse y cancelarInscripcion', () => {
     expect(apiRequest).toHaveBeenCalledWith('/inscripciones/9', {
       method: 'DELETE',
       headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+})
+
+describe('crearInscripcion', () => {
+  it('llama a POST con alumnoId, claseId y el token, y marca si fue nueva', async () => {
+    vi.mocked(apiRequestConEstado).mockResolvedValue({
+      status: 201,
+      data: { data: { id: 9 } },
+    })
+
+    await expect(crearInscripcion(1, 4)).resolves.toEqual({
+      inscripcion: { id: 9 },
+      reactivada: false,
+    })
+
+    expect(apiRequestConEstado).toHaveBeenCalledWith('/inscripciones', {
+      method: 'POST',
+      body: { alumnoId: 1, claseId: 4 },
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+
+  it('con 200 indica que se reactivó una inscripción cancelada', async () => {
+    vi.mocked(apiRequestConEstado).mockResolvedValue({
+      status: 200,
+      data: { data: { id: 3 } },
+    })
+
+    await expect(crearInscripcion(1, 4)).resolves.toEqual({
+      inscripcion: { id: 3 },
+      reactivada: true,
     })
   })
 })

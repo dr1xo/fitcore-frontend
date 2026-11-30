@@ -47,10 +47,12 @@ async function getErrorMessage(response: Response): Promise<string> {
   return `Error ${response.status} al consultar el servidor`
 }
 
-export async function apiRequest<T>(
+// Igual que apiRequest, pero también devuelve el código HTTP de la respuesta
+// (por ejemplo, para distinguir 201 "creado" de 200 "ya existía").
+export async function apiRequestConEstado<T>(
   path: string,
   { method = 'GET', body, signal, headers }: RequestOptions = {},
-): Promise<T> {
+): Promise<{ status: number; data: T }> {
   const requestHeaders: Record<string, string> = {
     Accept: 'application/json',
     ...headers,
@@ -70,9 +72,16 @@ export async function apiRequest<T>(
     throw new ApiError(await getErrorMessage(response), response.status)
   }
   if (response.status === 204) {
-    return undefined as T
+    return { status: response.status, data: undefined as T }
   }
-  return (await response.json()) as T
+  return { status: response.status, data: (await response.json()) as T }
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  return (await apiRequestConEstado<T>(path, options)).data
 }
 
 // Encabezado con el token de la sesión, para las rutas que el back protege.

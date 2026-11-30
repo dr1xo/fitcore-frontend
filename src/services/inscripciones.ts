@@ -1,6 +1,6 @@
 import type { EstadoInscripcion, Inscripcion } from '../models/inscripcion'
 import type { ItemResponse, PaginatedResponse } from '../types/api'
-import { apiRequest, authHeaders } from './api'
+import { apiRequest, apiRequestConEstado, authHeaders } from './api'
 
 export interface ActualizarInscripcionDTO {
   alumnoId: number
@@ -86,6 +86,24 @@ export async function inscribirse(
   )
 
   return response.data
+}
+
+// POST /inscripciones desde el alta de Administración: además de la inscripción,
+// indica si se creó (201) o si se reactivó una cancelada (200).
+export async function crearInscripcion(
+  alumnoId: number,
+  claseId: number,
+): Promise<{ inscripcion: Inscripcion; reactivada: boolean }> {
+  const { status, data } = await apiRequestConEstado<ItemResponse<Inscripcion>>(
+    '/inscripciones',
+    {
+      method: 'POST',
+      body: { alumnoId, claseId },
+      headers: authHeaders(),
+    },
+  )
+
+  return { inscripcion: data.data, reactivada: status === 200 }
 }
 
 // DELETE /inscripciones/:id: la inscripción pasa a cancelada y libera el cupo.
