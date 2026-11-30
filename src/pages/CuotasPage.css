@@ -65,3 +65,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.cuotas-actions {
+  margin-bottom: 1rem;
+}
+
+.cuotas-export [role='status'] {
+  max-width: 36rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}

@@ -1,3 +1,4 @@
+import { ExportarCuotasButton } from '../components/ExportarCuotasButton'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -167,6 +168,13 @@ export function CuotasPage() {
         Filtrá por alumno, período o estado y hacé click en una cuota para ver
         su detalle.
       </p>
+
+      <div className="cuotas-actions">
+        <ExportarCuotasButton
+          query={query}
+          disabled={loading || Boolean(error)}
+        />
+      </div>
 
       <div className="alumnos-toolbar cuotas-toolbar">
         <SelectField
