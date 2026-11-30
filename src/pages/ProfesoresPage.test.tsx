@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom'
 import { getProfesores } from '../services/profesores'
 import { ProfesoresPage } from './ProfesoresPage'
@@ -70,7 +70,9 @@ describe('ProfesoresPage', () => {
 
     renderPage()
 
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando')
+    expect(
+      within(screen.getByRole('table')).getByRole('status'),
+    ).toHaveTextContent('Cargando')
   })
 
   it('muestra los profesores recibidos del servicio', async () => {
@@ -303,5 +305,40 @@ describe('ProfesoresPage', () => {
         name: 'Detalle del profesor 7',
       }),
     ).toBeInTheDocument()
+  })
+  it('habilita la exportación cuando hay profesores', async () => {
+    vi.mocked(getProfesores).mockResolvedValue(respuestaPaginada)
+
+    renderPage()
+
+    await screen.findByText('Lucas')
+
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeEnabled()
+  })
+
+  it('deshabilita la exportación mientras carga los profesores', () => {
+    vi.mocked(getProfesores).mockImplementation(() => new Promise(() => {}))
+
+    renderPage()
+
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeDisabled()
+  })
+
+  it('deshabilita la exportación cuando no hay profesores', async () => {
+    vi.mocked(getProfesores).mockResolvedValue({
+      data: [],
+      meta: {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0,
+      },
+    })
+
+    renderPage()
+
+    await screen.findByText(/no se encontraron profesores/i)
+
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeDisabled()
   })
 })

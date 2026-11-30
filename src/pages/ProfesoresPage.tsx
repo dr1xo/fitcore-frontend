@@ -12,6 +12,7 @@ import { getProfesores, type ProfesoresQuery } from '../services/profesores'
 import type { Profesor } from '../models/profesor'
 import type { PaginatedResponse } from '../types/api'
 import './ProfesoresPage.css'
+import { ExportarProfesoresButton } from '../components/ExportarProfesoresButton'
 
 const PAGE_SIZES = [5, 10, 20, 50]
 const SEARCH_DELAY_MS = 400
@@ -158,6 +159,17 @@ export function ProfesoresPage() {
         <Button type="button" onClick={() => navigate('/profesores/nuevo')}>
           Nuevo profesor
         </Button>
+
+        <ExportarProfesoresButton
+          query={query}
+          disabled={
+            loading ||
+            Boolean(error) ||
+            profesores.length === 0 ||
+            searchText.trim() !== query.search ||
+            especialidadText.trim() !== query.especialidad
+          }
+        />
       </div>
 
       <div className="profesores-toolbar">
