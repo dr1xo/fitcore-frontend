@@ -80,3 +80,21 @@ export async function cambiarPerfil(
 
   return response.data
 }
+
+export interface CrearUsuarioDTO {
+  nombre: string
+  email: string
+  password: string
+  perfil: PerfilUsuario
+}
+
+// POST /usuarios: alta de usuario (solo Administración). El back asigna activo: true.
+export async function crearUsuario(datos: CrearUsuarioDTO): Promise<Usuario> {
+  const response = await apiRequest<ItemResponse<Usuario>>('/usuarios', {
+    method: 'POST',
+    body: datos,
+    headers: authHeaders(),
+  })
+
+  return response.data
+}
