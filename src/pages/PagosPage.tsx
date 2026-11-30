@@ -9,17 +9,18 @@ import {
   Spinner,
   type SelectOption,
 } from '../components/ui'
+import { useProfile } from '../hooks/useProfile'
 import type { MedioPago, Pago } from '../models/pago'
 import { getAlumnos } from '../services/alumnos'
 import { ApiError } from '../services/api'
-import { getPagos, type PagosQuery } from '../services/pagos'
+import { getPagos, type PagosOrder, type PagosQuery } from '../services/pagos'
 import type { PaginatedResponse } from '../types/api'
 import { formatDate, formatMoney, formatPeriodo } from '../utils/format'
 import './PagosPage.css'
 
 const PAGE_SIZES = [5, 10, 20, 50]
 
-const COLUMNS = [
+const ADMIN_COLUMNS = [
   'Alumno',
   'Período',
   'Fecha de pago',
@@ -28,11 +29,18 @@ const COLUMNS = [
   'Registrado por',
 ]
 
+const ALUMNO_COLUMNS = ['Período', 'Fecha de pago', 'Monto', 'Medio de pago']
+
 const MEDIO_PAGO_OPTIONS: { value: MedioPago; label: string }[] = [
   { value: 'efectivo', label: 'Efectivo' },
   { value: 'transferencia', label: 'Transferencia' },
   { value: 'debito', label: 'Débito' },
   { value: 'credito', label: 'Crédito' },
+]
+
+const ORDEN_OPTIONS: { value: PagosOrder; label: string }[] = [
+  { value: 'desc', label: 'Más recientes primero' },
+  { value: 'asc', label: 'Más antiguos primero' },
 ]
 
 const MEDIO_PAGO_LABEL: Record<MedioPago, string> = {
@@ -52,8 +60,8 @@ type Result =
   | { key: string; response: PaginatedResponse<Pago> }
   | { key: string; error: string }
 
-function queryKey(query: PagosQuery): string {
-  return JSON.stringify(query)
+function queryKey(query: PagosQuery, esAdmin: boolean): string {
+  return JSON.stringify(esAdmin ? query : { ...query, alumnoId: '' })
 }
 
 function mensajeDeError(error: unknown, otroError: string): string {
@@ -62,18 +70,24 @@ function mensajeDeError(error: unknown, otroError: string): string {
 
 export function PagosPage() {
   const navigate = useNavigate()
+  const { profile } = useProfile()
+  const esAdmin = profile === 'administracion'
+  const columns = esAdmin ? ADMIN_COLUMNS : ALUMNO_COLUMNS
 
   const [query, setQuery] = useState<PagosQuery>({
     page: 1,
     limit: PAGE_SIZES[1],
+    order: 'desc',
     ...FILTROS_VACIOS,
   })
   const [result, setResult] = useState<Result | null>(null)
   const [alumnos, setAlumnos] = useState<SelectOption[]>([])
   const [errorOpciones, setErrorOpciones] = useState<string | null>(null)
 
-  // Carga los alumnos para el selector del filtro.
+  // Solo Administración filtra por alumno; el Alumno ve únicamente sus propios pagos.
   useEffect(() => {
+    if (!esAdmin) return
+
     const controller = new AbortController()
 
     getAlumnos(
@@ -104,14 +118,17 @@ export function PagosPage() {
       })
 
     return () => controller.abort()
-  }, [])
+  }, [esAdmin])
 
-  // Consulta el listado al cambiar página, registros por página o filtros.
+  // Consulta el listado al cambiar página, orden o filtros.
   useEffect(() => {
     const controller = new AbortController()
-    const key = queryKey(query)
+    const consultaEfectiva: PagosQuery = esAdmin
+      ? query
+      : { ...query, alumnoId: '' }
+    const key = queryKey(query, esAdmin)
 
-    getPagos(query, controller.signal)
+    getPagos(consultaEfectiva, controller.signal)
       .then((response) => {
         if (controller.signal.aborted) return
         setResult({ key, response })
@@ -126,9 +143,9 @@ export function PagosPage() {
       })
 
     return () => controller.abort()
-  }, [query])
+  }, [query, esAdmin])
 
-  const loading = result === null || result.key !== queryKey(query)
+  const loading = result === null || result.key !== queryKey(query, esAdmin)
   const response =
     !loading && result && 'response' in result ? result.response : null
   const error = !loading && result && 'error' in result ? result.error : null
@@ -140,7 +157,9 @@ export function PagosPage() {
   const from = pagos.length === 0 ? 0 : firstIndex + 1
   const to = pagos.length === 0 ? 0 : firstIndex + pagos.length
 
-  const hayFiltros = Boolean(query.alumnoId || query.fecha || query.medioPago)
+  const hayFiltros = Boolean(
+    (esAdmin && query.alumnoId) || query.fecha || query.medioPago,
+  )
 
   function abrirDetalle(id: number) {
     navigate(`/pagos/${id}`)
@@ -150,7 +169,7 @@ export function PagosPage() {
     if (loading) {
       return (
         <tr>
-          <td colSpan={COLUMNS.length} className="table__message">
+          <td colSpan={columns.length} className="table__message">
             <Spinner />
           </td>
         </tr>
@@ -160,8 +179,10 @@ export function PagosPage() {
     if (pagos.length === 0) {
       return (
         <tr>
-          <td colSpan={COLUMNS.length} className="table__message">
-            No se encontraron pagos.
+          <td colSpan={columns.length} className="table__message">
+            {!esAdmin && !hayFiltros
+              ? 'Todavía no tenés pagos registrados.'
+              : 'No se encontraron pagos.'}
           </td>
         </tr>
       )
@@ -180,41 +201,48 @@ export function PagosPage() {
           }
         }}
       >
-        <td>{`${pago.cuota.alumno.apellido}, ${pago.cuota.alumno.nombre}`}</td>
+        {esAdmin && (
+          <td>
+            {`${pago.cuota.alumno.apellido}, ${pago.cuota.alumno.nombre}`}
+          </td>
+        )}
         <td>{formatPeriodo(pago.cuota.periodo)}</td>
         <td>{formatDate(pago.fechaPago)}</td>
         <td>{formatMoney(pago.monto)}</td>
         <td>
           <span className="pago-medio">{MEDIO_PAGO_LABEL[pago.medioPago]}</span>
         </td>
-        <td>{pago.registradoPor.nombre}</td>
+        {esAdmin && <td>{pago.registradoPor.nombre}</td>}
       </tr>
     ))
   }
 
   return (
     <section>
-      <h1 className="page-title">Pagos</h1>
+      <h1 className="page-title">{esAdmin ? 'Pagos' : 'Mis pagos'}</h1>
       <p className="page-subtitle">
-        Buscá por alumno, fecha o medio de pago y hacé click en un pago para ver
-        su detalle.
+        {esAdmin
+          ? 'Buscá por alumno, fecha o medio de pago y hacé click en un pago para ver su detalle.'
+          : 'Consultá tu historial de pagos ordenado por fecha y hacé click en un registro para ver su detalle.'}
       </p>
 
       <div className="pagos-toolbar">
-        <SelectField
-          name="alumnoId"
-          label="Alumno"
-          options={alumnos}
-          placeholder="Todos los alumnos"
-          value={query.alumnoId}
-          onChange={(event) =>
-            setQuery((current) => ({
-              ...current,
-              alumnoId: event.target.value,
-              page: 1,
-            }))
-          }
-        />
+        {esAdmin && (
+          <SelectField
+            name="alumnoId"
+            label="Alumno"
+            options={alumnos}
+            placeholder="Todos los alumnos"
+            value={query.alumnoId}
+            onChange={(event) =>
+              setQuery((current) => ({
+                ...current,
+                alumnoId: event.target.value,
+                page: 1,
+              }))
+            }
+          />
+        )}
 
         <FormField
           name="fecha"
@@ -245,6 +273,20 @@ export function PagosPage() {
           }
         />
 
+        <SelectField
+          name="order"
+          label="Orden por fecha"
+          options={ORDEN_OPTIONS}
+          value={query.order ?? 'desc'}
+          onChange={(event) =>
+            setQuery((current) => ({
+              ...current,
+              order: event.target.value as PagosOrder,
+              page: 1,
+            }))
+          }
+        />
+
         <Button
           variant="secondary"
           disabled={!hayFiltros}
@@ -260,7 +302,7 @@ export function PagosPage() {
         </Button>
       </div>
 
-      {errorOpciones && <Alert type="error">{errorOpciones}</Alert>}
+      {esAdmin && errorOpciones && <Alert type="error">{errorOpciones}</Alert>}
 
       {error ? (
         <Alert type="error">{error}</Alert>
@@ -270,7 +312,7 @@ export function PagosPage() {
             <table>
               <thead>
                 <tr>
-                  {COLUMNS.map((column) => (
+                  {columns.map((column) => (
                     <th key={column} scope="col">
                       {column}
                     </th>

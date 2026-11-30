@@ -95,6 +95,17 @@ describe('getPagos', () => {
     await expect(getPagos(consulta)).rejects.toBeInstanceOf(ApiError)
     expect(apiRequest).not.toHaveBeenCalled()
   })
+
+  it('permite ordenar por fecha ascendente o descendente', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ data: [], meta: {} })
+
+    await getPagos({ ...consulta, order: 'asc' })
+
+    expect(apiRequest).toHaveBeenCalledWith(
+      '/pagos?page=1&limit=10&sortBy=fechaPago&order=asc',
+      expect.any(Object),
+    )
+  })
 })
 
 describe('getPago', () => {

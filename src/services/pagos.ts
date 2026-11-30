@@ -2,12 +2,15 @@ import type { MedioPago, Pago } from '../models/pago'
 import type { ItemResponse, PaginatedResponse } from '../types/api'
 import { apiRequest, authHeaders } from './api'
 
+export type PagosOrder = 'asc' | 'desc'
+
 export interface PagosQuery {
   page: number
   limit: number
   alumnoId: string // '' = todos
   fecha: string // AAAA-MM-DD, '' = todas
   medioPago: '' | MedioPago // '' = todos
+  order?: PagosOrder
 }
 
 // GET /pagos?page=1&limit=10&sortBy=fechaPago&order=desc&alumnoId=1&fecha=2026-11-05&medioPago=debito
@@ -19,7 +22,7 @@ export async function getPagos(
     page: String(query.page),
     limit: String(query.limit),
     sortBy: 'fechaPago',
-    order: 'desc',
+    order: query.order ?? 'desc',
   })
 
   if (query.alumnoId) params.set('alumnoId', query.alumnoId)

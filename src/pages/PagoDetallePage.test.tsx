@@ -7,6 +7,11 @@ import { ApiError } from '../services/api'
 import { eliminarPago, getPago } from '../services/pagos'
 import { formatMoney } from '../utils/format'
 import { PagoDetallePage } from './PagoDetallePage'
+import { useProfile } from '../hooks/useProfile'
+
+vi.mock('../hooks/useProfile', () => ({
+  useProfile: vi.fn(),
+}))
 
 vi.mock('../services/pagos', () => ({
   getPago: vi.fn(),
@@ -42,6 +47,7 @@ describe('PagoDetallePage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     vi.mocked(getPago).mockResolvedValue(pago)
+    vi.mocked(useProfile).mockReturnValue({ profile: 'administracion' })
   })
 
   afterEach(() => {
@@ -170,5 +176,19 @@ describe('PagoDetallePage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No se pudo conectar con el servidor.',
     )
+  })
+
+  it('para el perfil Alumno muestra el detalle en lectura sin acciones de Administración', async () => {
+    vi.mocked(useProfile).mockReturnValue({ profile: 'alumno' })
+
+    renderPage()
+
+    expect(await screen.findByLabelText(/^ID$/)).toHaveValue('1')
+    expect(
+      screen.queryByRole('button', { name: 'Anular pago' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Ver cuota asociada' }),
+    ).not.toBeInTheDocument()
   })
 })

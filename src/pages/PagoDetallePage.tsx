@@ -7,6 +7,7 @@ import {
   SelectField,
   Spinner,
 } from '../components/ui'
+import { useProfile } from '../hooks/useProfile'
 import type { MedioPago, Pago } from '../models/pago'
 import { ApiError } from '../services/api'
 import { eliminarPago, getPago } from '../services/pagos'
@@ -25,6 +26,8 @@ const MEDIO_PAGO_OPTIONS: { value: MedioPago; label: string }[] = [
 export function PagoDetallePage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const { profile } = useProfile()
+  const esAdmin = profile === 'administracion'
 
   const [result, setResult] = useState<Result | null>(null)
   const [anulando, setAnulando] = useState(false)
@@ -94,10 +97,12 @@ export function PagoDetallePage() {
           </p>
 
           <form className="pago-form" noValidate>
-            <Alert type="info">
-              Los pagos no se editan para conservar trazabilidad. Si se cargó
-              con error, podés anularlo y registrar uno nuevo.
-            </Alert>
+            {esAdmin && (
+              <Alert type="info">
+                Los pagos no se editan para conservar trazabilidad. Si se cargó
+                con error, podés anularlo y registrar uno nuevo.
+              </Alert>
+            )}
 
             {errorAnulacion && <Alert type="error">{errorAnulacion}</Alert>}
 
@@ -173,24 +178,26 @@ export function PagoDetallePage() {
               </div>
             </fieldset>
 
-            <div className="pago-form__actions">
-              <Button
-                variant="secondary"
-                disabled={anulando}
-                onClick={() => navigate(`/gestion-cuotas/${pago.cuota.id}`)}
-              >
-                Ver cuota asociada
-              </Button>
+            {esAdmin && (
+              <div className="pago-form__actions">
+                <Button
+                  variant="secondary"
+                  disabled={anulando}
+                  onClick={() => navigate(`/gestion-cuotas/${pago.cuota.id}`)}
+                >
+                  Ver cuota asociada
+                </Button>
 
-              <Button
-                variant="danger"
-                loading={anulando}
-                disabled={anulando}
-                onClick={anular}
-              >
-                {anulando ? 'Anulando...' : 'Anular pago'}
-              </Button>
-            </div>
+                <Button
+                  variant="danger"
+                  loading={anulando}
+                  disabled={anulando}
+                  onClick={anular}
+                >
+                  {anulando ? 'Anulando...' : 'Anular pago'}
+                </Button>
+              </div>
+            )}
           </form>
         </>
       )}
