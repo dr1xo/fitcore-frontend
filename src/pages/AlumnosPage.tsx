@@ -160,7 +160,7 @@ export function AlumnosPage() {
         detalle.
       </p>
 
-            <div className="alumnos-toolbar">
+      <div className="alumnos-toolbar">
         <SearchInput
           value={searchText}
           onChange={setSearchText}
