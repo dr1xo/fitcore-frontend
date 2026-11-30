@@ -4,6 +4,7 @@ import {
   getProfesores,
   getProfesorPorId,
   actualizarProfesor,
+  crearProfesor,
 } from '../services/profesores'
 
 vi.mock('./api', () => ({
@@ -162,5 +163,53 @@ describe('actualizarProfesor', () => {
       method: 'PUT',
       body: datos,
     })
+  })
+})
+
+describe('crearProfesor', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+  })
+
+  const datos = {
+    usuarioId: 150,
+    dni: '45678901',
+    nombre: 'Martin',
+    apellido: 'Lopez',
+    email: 'martin@example.com',
+    telefono: '2914567890',
+    especialidad: 'Boxeo',
+  }
+
+  it('crea un profesor mediante POST', async () => {
+    await crearProfesor(datos)
+
+    expect(apiRequest).toHaveBeenCalledWith('/profesores', {
+      method: 'POST',
+      body: datos,
+    })
+  })
+
+  it('devuelve el profesor creado', async () => {
+    const respuesta = {
+      data: {
+        id: 31,
+        ...datos,
+      },
+    }
+
+    vi.mocked(apiRequest).mockResolvedValue(respuesta)
+
+    expect(await crearProfesor(datos)).toEqual(respuesta)
+  })
+
+  it('propaga el error cuando falla la creación', async () => {
+    vi.mocked(apiRequest).mockRejectedValue(
+      new Error('El usuario ya tiene un profesor asociado'),
+    )
+
+    await expect(crearProfesor(datos)).rejects.toThrow(
+      'El usuario ya tiene un profesor asociado',
+    )
   })
 })
