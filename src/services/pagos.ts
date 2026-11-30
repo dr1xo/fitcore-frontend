@@ -55,3 +55,25 @@ export async function eliminarPago(id: number): Promise<void> {
     headers: authHeaders(),
   })
 }
+
+export interface CrearPagoDTO {
+  cuotaId: number
+  monto: number
+  medioPago: MedioPago
+  fechaPago?: string // AAAA-MM-DD, opcional (el back usa la fecha del día)
+}
+
+// POST /pagos (solo Administración)
+export async function crearPago(
+  datos: CrearPagoDTO,
+  signal?: AbortSignal,
+): Promise<Pago> {
+  const response = await apiRequest<ItemResponse<Pago>>('/pagos', {
+    method: 'POST',
+    body: datos,
+    signal,
+    headers: authHeaders(),
+  })
+
+  return response.data
+}
