@@ -36,6 +36,7 @@ import { UsuariosPage } from './pages/UsuariosPage'
 import { PagosPage } from './pages/PagosPage'
 import { PagoDetallePage } from './pages/PagoDetallePage'
 import { PagoNuevoPage } from './pages/PagoNuevoPage'
+import { MisCuotasPage } from './pages/MisCuotasPage'
 
 const CUSTOM_PATHS = [
   '/',
@@ -51,6 +52,7 @@ const CUSTOM_PATHS = [
   '/mis-reservas',
   '/perfil',
   '/pagos',
+  '/mis-cuotas',
 ]
 
 export function AppRoutes() {
@@ -317,6 +319,14 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <InscripcionDetallePage />
+              </ProfileGuard>
+            }
+          />
+          <Route
+            path="/mis-cuotas"
+            element={
+              <ProfileGuard profiles={['alumno']}>
+                <MisCuotasPage />
               </ProfileGuard>
             }
           />

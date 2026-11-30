@@ -1,6 +1,7 @@
 import type { ItemResponse, PaginatedResponse } from '../types/api'
 import type { Cuota, CuotaEstado } from '../types/cuota'
-import { apiGet, apiRequest } from './api'
+import { ApiError, apiGet, apiRequest } from './api'
+import { loadSession } from './session'
 
 export interface CuotasQuery {
   page: number
@@ -52,6 +53,36 @@ export async function updateCuota(
   const response = await apiRequest<ItemResponse<Cuota>>(
     `/cuotas/${encodeURIComponent(id)}`,
     { method: 'PUT', body: datos, signal },
+  )
+  return response.data
+}
+
+// Cuotas del alumno logueado: primero obtiene su alumnoId desde /auth/me
+// (el login no lo devuelve) y después pide sus cuotas, de la más nueva a la más vieja.
+export async function getMisCuotas(signal?: AbortSignal): Promise<Cuota[]> {
+  const session = loadSession()
+  if (!session) throw new ApiError('No hay sesión iniciada', 401)
+
+  const headers = { Authorization: `Bearer ${session.token}` }
+
+  const me = await apiRequest<ItemResponse<{ alumnoId?: number }>>(
+    '/auth/me',
+    { signal, headers },
+  )
+  const alumnoId = me.data.alumnoId
+  if (alumnoId === undefined) return []
+
+  const params = new URLSearchParams({
+    page: '1',
+    limit: '100',
+    alumnoId: String(alumnoId),
+    sortBy: 'fechaVencimiento',
+    order: 'desc',
+  })
+
+  const response = await apiRequest<PaginatedResponse<Cuota>>(
+    `/cuotas?${params}`,
+    { signal, headers },
   )
   return response.data
 }
