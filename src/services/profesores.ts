@@ -30,6 +30,7 @@ export function getProfesores(
 }
 
 export type ActualizarProfesorDTO = Omit<Profesor, 'id'>
+export type CrearProfesorDTO = Omit<Profesor, 'id'>
 
 export function getProfesorPorId(
   id: number,
@@ -44,6 +45,14 @@ export function actualizarProfesor(
 ): Promise<{ data: Profesor }> {
   return apiRequest<{ data: Profesor }>(`/profesores/${id}`, {
     method: 'PUT',
+    body: datos,
+  })
+}
+export function crearProfesor(
+  datos: CrearProfesorDTO,
+): Promise<{ data: Profesor }> {
+  return apiRequest<{ data: Profesor }>('/profesores', {
+    method: 'POST',
     body: datos,
   })
 }
