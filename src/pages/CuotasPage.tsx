@@ -3,6 +3,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
+  Button,
   FormField,
   Pagination,
   SelectField,
@@ -170,6 +171,10 @@ export function CuotasPage() {
       </p>
 
       <div className="cuotas-actions">
+        <Button onClick={() => navigate('/gestion-cuotas/nueva')}>
+          Nueva cuota
+        </Button>
+
         <ExportarCuotasButton
           query={query}
           disabled={loading || Boolean(error)}
