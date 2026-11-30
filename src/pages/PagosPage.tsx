@@ -13,11 +13,7 @@ import { useProfile } from '../hooks/useProfile'
 import type { MedioPago, Pago } from '../models/pago'
 import { getAlumnos } from '../services/alumnos'
 import { ApiError } from '../services/api'
-import {
-  getPagos,
-  type PagosOrder,
-  type PagosQuery,
-} from '../services/pagos'
+import { getPagos, type PagosOrder, type PagosQuery } from '../services/pagos'
 import type { PaginatedResponse } from '../types/api'
 import { formatDate, formatMoney, formatPeriodo } from '../utils/format'
 import './PagosPage.css'
@@ -214,9 +210,7 @@ export function PagosPage() {
         <td>{formatDate(pago.fechaPago)}</td>
         <td>{formatMoney(pago.monto)}</td>
         <td>
-          <span className="pago-medio">
-            {MEDIO_PAGO_LABEL[pago.medioPago]}
-          </span>
+          <span className="pago-medio">{MEDIO_PAGO_LABEL[pago.medioPago]}</span>
         </td>
         {esAdmin && <td>{pago.registradoPor.nombre}</td>}
       </tr>
