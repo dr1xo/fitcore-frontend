@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiRequest, apiRequestConEstado, ApiError } from './api'
 import {
+  actualizarInscripcion,
   cancelarInscripcion,
   crearInscripcion,
   getInscripcion,
@@ -93,6 +94,34 @@ describe('getInscripcion', () => {
       signal: undefined,
       headers: { Authorization: 'Bearer token-de-prueba' },
     })
+  })
+})
+
+describe('actualizarInscripcion', () => {
+  it('llama a PATCH solo con el estado y el token', async () => {
+    const actualizada = { id: 5, estado: 'cancelada' }
+    vi.mocked(apiRequest).mockResolvedValue({ data: actualizada })
+    const controller = new AbortController()
+
+    await expect(
+      actualizarInscripcion('5', { estado: 'cancelada' }, controller.signal),
+    ).resolves.toEqual(actualizada)
+
+    expect(apiRequest).toHaveBeenCalledWith('/inscripciones/5', {
+      method: 'PATCH',
+      body: { estado: 'cancelada' },
+      signal: controller.signal,
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+
+  it('sin sesión falla con 401 y no llama al back', async () => {
+    vi.mocked(loadSession).mockReturnValue(null)
+
+    await expect(
+      actualizarInscripcion('5', { estado: 'activa' }),
+    ).rejects.toMatchObject({ status: 401 })
+    expect(apiRequest).not.toHaveBeenCalled()
   })
 })
 
