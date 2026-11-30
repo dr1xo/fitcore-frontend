@@ -80,9 +80,7 @@ describe('ExportarCuotasButton', () => {
   it('deshabilita el botón cuando recibe disabled', () => {
     render(<ExportarCuotasButton query={consultaBase} disabled />)
 
-    expect(
-      screen.getByRole('button', { name: 'Exportar PDF' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Exportar PDF' })).toBeDisabled()
   })
 
   it('recorre todas las páginas con los filtros activos y descarga el PDF', async () => {
