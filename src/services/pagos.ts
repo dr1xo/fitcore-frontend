@@ -48,6 +48,28 @@ export async function getPago(id: string, signal?: AbortSignal): Promise<Pago> {
   return response.data
 }
 
+// Solo se corrigen el medio y la fecha; el monto y la cuota no se modifican (contrato).
+export interface ActualizarPagoDTO {
+  medioPago?: MedioPago
+  fechaPago?: string // AAAA-MM-DD
+}
+
+// PATCH /pagos/:id (solo Administración)
+export async function actualizarPago(
+  id: number,
+  datos: ActualizarPagoDTO,
+  signal?: AbortSignal,
+): Promise<Pago> {
+  const response = await apiRequest<ItemResponse<Pago>>(`/pagos/${id}`, {
+    method: 'PATCH',
+    body: datos,
+    signal,
+    headers: authHeaders(),
+  })
+
+  return response.data
+}
+
 // DELETE /pagos/:id (anula el pago y deja la cuota impaga nuevamente)
 export async function eliminarPago(id: number): Promise<void> {
   await apiRequest<void>(`/pagos/${id}`, {

@@ -28,7 +28,19 @@ describe('servicio de cuotas', () => {
     const actualizada = { id: 1, ...datos }
     vi.mocked(apiRequest).mockResolvedValue({ data: actualizada })
 
-    it('crearCuota llama a POST /cuotas con el body del contrato y el token', async () => {
+    const controller = new AbortController()
+    await expect(updateCuota('1', datos, controller.signal)).resolves.toEqual(
+      actualizada,
+    )
+
+    expect(apiRequest).toHaveBeenCalledWith('/cuotas/1', {
+      method: 'PUT',
+      body: datos,
+      signal: controller.signal,
+    })
+  })
+
+  it('crearCuota llama a POST /cuotas con el body del contrato y el token', async () => {
     const datos = {
       alumnoId: 15,
       periodo: '2026-11',
@@ -47,18 +59,6 @@ describe('servicio de cuotas', () => {
       body: datos,
       signal: controller.signal,
       headers: { Authorization: 'Bearer abc' },
-    })
-  })
-
-    const controller = new AbortController()
-    await expect(updateCuota('1', datos, controller.signal)).resolves.toEqual(
-      actualizada,
-    )
-
-    expect(apiRequest).toHaveBeenCalledWith('/cuotas/1', {
-      method: 'PUT',
-      body: datos,
-      signal: controller.signal,
     })
   })
 })

@@ -23,7 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Variables de entorno (solo se sube .env.example)
+# Variables de entorno locales (el ejemplo sample.env sí se sube)
 .env
 .env.*
-!.env.example
