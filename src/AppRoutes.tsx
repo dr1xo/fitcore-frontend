@@ -105,7 +105,7 @@ export function AppRoutes() {
           <Route
             path="/pagos"
             element={
-              <ProfileGuard profiles={['administracion']}>
+              <ProfileGuard profiles={['alumno', 'administracion']}>
                 <PagosPage />
               </ProfileGuard>
             }
@@ -114,7 +114,7 @@ export function AppRoutes() {
           <Route
             path="/pagos/:id"
             element={
-              <ProfileGuard profiles={['administracion']}>
+              <ProfileGuard profiles={['alumno', 'administracion']}>
                 <PagoDetallePage />
               </ProfileGuard>
             }
