@@ -24,12 +24,7 @@ import './InscripcionesPage.css'
 
 const PAGE_SIZES = [5, 10, 20, 50]
 
-const COLUMNS = [
-  'Alumno',
-  'Clase',
-  'Fecha de inscripción',
-  'Estado',
-]
+const COLUMNS = ['Alumno', 'Clase', 'Fecha de inscripción', 'Estado']
 
 const FILTROS_VACIOS = {
   alumnoId: '',
@@ -73,10 +68,7 @@ export function InscripcionesPage() {
         { page: 1, limit: 100, search: '', estado: '' },
         controller.signal,
       ),
-      getClases(
-        { page: 1, limit: 100, sortBy: 'nombre' },
-        controller.signal,
-      ),
+      getClases({ page: 1, limit: 100, sortBy: 'nombre' }, controller.signal),
     ])
       .then(([respuestaAlumnos, respuestaClases]) => {
         if (controller.signal.aborted) return
@@ -126,10 +118,7 @@ export function InscripcionesPage() {
 
         setResult({
           key,
-          error: mensajeDeError(
-            error,
-            'No se pudo conectar con el servidor.',
-          ),
+          error: mensajeDeError(error, 'No se pudo conectar con el servidor.'),
         })
       })
 
@@ -139,12 +128,9 @@ export function InscripcionesPage() {
   const loading = result === null || result.key !== queryKey(query)
 
   const response =
-    !loading && result && 'response' in result
-      ? result.response
-      : null
+    !loading && result && 'response' in result ? result.response : null
 
-  const error =
-    !loading && result && 'error' in result ? result.error : null
+  const error = !loading && result && 'error' in result ? result.error : null
 
   const inscripciones = response?.data ?? []
   const meta = response?.meta
@@ -152,19 +138,11 @@ export function InscripcionesPage() {
   const totalPages = Math.max(1, meta?.totalPages ?? 1)
   const firstIndex = meta ? (meta.page - 1) * meta.limit : 0
   const from = inscripciones.length === 0 ? 0 : firstIndex + 1
-  const to =
-    inscripciones.length === 0
-      ? 0
-      : firstIndex + inscripciones.length
+  const to = inscripciones.length === 0 ? 0 : firstIndex + inscripciones.length
 
-  const hayFiltros = Boolean(
-    query.alumnoId || query.claseId || query.fecha,
-  )
+  const hayFiltros = Boolean(query.alumnoId || query.claseId || query.fecha)
 
-  function cambiarFiltro(
-    campo: keyof typeof FILTROS_VACIOS,
-    valor: string,
-  ) {
+  function cambiarFiltro(campo: keyof typeof FILTROS_VACIOS, valor: string) {
     setQuery((current) => ({
       ...current,
       [campo]: valor,
@@ -222,9 +200,7 @@ export function InscripcionesPage() {
           <span
             className={`inscripcion-estado inscripcion-estado--${inscripcion.estado}`}
           >
-            {inscripcion.estado === 'activa'
-              ? 'Activa'
-              : 'Cancelada'}
+            {inscripcion.estado === 'activa' ? 'Activa' : 'Cancelada'}
           </span>
         </td>
       </tr>
@@ -236,8 +212,8 @@ export function InscripcionesPage() {
       <h1 className="page-title">Inscripciones</h1>
 
       <p className="page-subtitle">
-        Buscá por alumno, clase o fecha y hacé click en una inscripción
-        para ver su detalle.
+        Buscá por alumno, clase o fecha y hacé click en una inscripción para ver
+        su detalle.
       </p>
 
       <div className="inscripciones-actions">
@@ -257,9 +233,7 @@ export function InscripcionesPage() {
           options={alumnos}
           placeholder="Todos los alumnos"
           value={query.alumnoId}
-          onChange={(event) =>
-            cambiarFiltro('alumnoId', event.target.value)
-          }
+          onChange={(event) => cambiarFiltro('alumnoId', event.target.value)}
         />
 
         <SelectField
@@ -268,9 +242,7 @@ export function InscripcionesPage() {
           options={clases}
           placeholder="Todas las clases"
           value={query.claseId}
-          onChange={(event) =>
-            cambiarFiltro('claseId', event.target.value)
-          }
+          onChange={(event) => cambiarFiltro('claseId', event.target.value)}
         />
 
         <FormField
@@ -278,9 +250,7 @@ export function InscripcionesPage() {
           label="Fecha de inscripción"
           type="date"
           value={query.fecha}
-          onChange={(event) =>
-            cambiarFiltro('fecha', event.target.value)
-          }
+          onChange={(event) => cambiarFiltro('fecha', event.target.value)}
         />
 
         <Button
@@ -298,9 +268,7 @@ export function InscripcionesPage() {
         </Button>
       </div>
 
-      {errorOpciones && (
-        <Alert type="error">{errorOpciones}</Alert>
-      )}
+      {errorOpciones && <Alert type="error">{errorOpciones}</Alert>}
 
       {error ? (
         <Alert type="error">{error}</Alert>
@@ -326,7 +294,6 @@ export function InscripcionesPage() {
             <div className="table-footer">
               <label className="table-footer__size">
                 Registros por página
-
                 <select
                   value={query.limit}
                   onChange={(event) =>

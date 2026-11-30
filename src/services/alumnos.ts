@@ -10,7 +10,6 @@ export interface AlumnosQuery {
   estado: '' | AlumnoEstado // '' = todos
 }
 
-
 // GET /alumnos?page=1&limit=10&search=gomez&estado=activo
 export function getAlumnos(
   query: AlumnosQuery,
@@ -65,10 +64,10 @@ export async function getMiAlumno(
 
   const headers = { Authorization: `Bearer ${session.token}` }
 
-  const me = await apiRequest<ItemResponse<{ alumnoId?: number }>>(
-    '/auth/me',
-    { signal, headers },
-  )
+  const me = await apiRequest<ItemResponse<{ alumnoId?: number }>>('/auth/me', {
+    signal,
+    headers,
+  })
   const alumnoId = me.data.alumnoId
   if (alumnoId === undefined) return null
 

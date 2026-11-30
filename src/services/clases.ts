@@ -23,10 +23,7 @@ export interface ActualizarClaseDTO {
 }
 
 export interface CrearClaseDTO extends ActualizarClaseDTO {
-  horarios: Pick<
-    Horario,
-    'diaSemana' | 'horaInicio' | 'horaFin'
-  >[]
+  horarios: Pick<Horario, 'diaSemana' | 'horaInicio' | 'horaFin'>[]
 }
 
 export function getClases(
@@ -66,13 +63,10 @@ export function getClases(
     params.set('order', query.order)
   }
 
-  return apiRequest<PaginatedResponse<Clase>>(
-    `/clases?${params}`,
-    {
-      signal,
-      headers: authHeaders(),
-    },
-  )
+  return apiRequest<PaginatedResponse<Clase>>(`/clases?${params}`, {
+    signal,
+    headers: authHeaders(),
+  })
 }
 
 export async function getClase(
@@ -112,15 +106,12 @@ export async function crearClase(
   datos: CrearClaseDTO,
   signal?: AbortSignal,
 ): Promise<ClaseDetalle> {
-  const response = await apiRequest<ItemResponse<ClaseDetalle>>(
-    '/clases',
-    {
-      method: 'POST',
-      body: datos,
-      signal,
-      headers: authHeaders(),
-    },
-  )
+  const response = await apiRequest<ItemResponse<ClaseDetalle>>('/clases', {
+    method: 'POST',
+    body: datos,
+    signal,
+    headers: authHeaders(),
+  })
 
   return response.data
 }

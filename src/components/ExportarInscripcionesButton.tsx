@@ -126,15 +126,7 @@ export function ExportarInscripcionesButton({
           bottom: 17,
           left: 14,
         },
-        head: [
-          [
-            'ID',
-            'Alumno',
-            'Clase',
-            'Fecha de inscripción',
-            'Estado',
-          ],
-        ],
+        head: [['ID', 'Alumno', 'Clase', 'Fecha de inscripción', 'Estado']],
         body: inscripciones.map((inscripcion) => [
           inscripcion.id,
           `${inscripcion.alumno.apellido}, ${inscripcion.alumno.nombre}`,
@@ -178,9 +170,7 @@ export function ExportarInscripcionesButton({
       ].join('-')
 
       documento.save(`FitCore-inscripciones-${fechaArchivo}.pdf`)
-      setMensaje(
-        `PDF generado con ${inscripciones.length} inscripciones.`,
-      )
+      setMensaje(`PDF generado con ${inscripciones.length} inscripciones.`)
     } catch (error: unknown) {
       if (controller.signal.aborted) return
 

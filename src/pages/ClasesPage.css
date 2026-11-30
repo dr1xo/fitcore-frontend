@@ -1,9 +1,6 @@
 .clases-toolbar {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 210px), 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   align-items: end;
   gap: 1rem;
   margin-bottom: 1.5rem;
@@ -89,10 +86,7 @@
 
 .clases-detail-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 180px), 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 1.25rem;
   margin: 0;
 }

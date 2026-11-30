@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type SubmitEvent,
-} from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Alert,
@@ -13,10 +8,7 @@ import {
   Spinner,
 } from '../components/ui'
 import { ApiError } from '../services/api'
-import {
-  crearClase,
-  type CrearClaseDTO,
-} from '../services/clases'
+import { crearClase, type CrearClaseDTO } from '../services/clases'
 import { getProfesores } from '../services/profesores'
 import type { Profesor } from '../models/profesor'
 import type { ClaseDetalle } from '../models/clase'
@@ -268,10 +260,7 @@ export function ClaseNuevaPage() {
           </p>
 
           <div className="clase-nueva-actions">
-            <Link
-              className="clases-action"
-              to={`/gestion-clases/${creada.id}`}
-            >
+            <Link className="clases-action" to={`/gestion-clases/${creada.id}`}>
               Ver clase
             </Link>
 
@@ -311,14 +300,12 @@ export function ClaseNuevaPage() {
         </div>
       )}
 
-      {!cargandoProfesores &&
-        !errorProfesores &&
-        profesores.length === 0 && (
-          <Alert type="error">
-            No hay profesores disponibles. Registrá un profesor antes de
-            crear la clase.
-          </Alert>
-        )}
+      {!cargandoProfesores && !errorProfesores && profesores.length === 0 && (
+        <Alert type="error">
+          No hay profesores disponibles. Registrá un profesor antes de crear la
+          clase.
+        </Alert>
+      )}
 
       {(errores.length > 0 || errorGuardado) && (
         <div
@@ -392,10 +379,7 @@ export function ClaseNuevaPage() {
             <p>La clase debe tener al menos un horario.</p>
 
             {horarios.map((horario, indice) => (
-              <fieldset
-                className="clase-nueva-horario"
-                key={horario.key}
-              >
+              <fieldset className="clase-nueva-horario" key={horario.key}>
                 <legend>Horario {indice + 1}</legend>
 
                 <div className="clases-detail-grid">
