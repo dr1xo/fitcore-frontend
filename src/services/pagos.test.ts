@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiRequest } from './api'
-import {
-  eliminarPago,
-  getPago,
-  getPagos,
-  type PagosQuery,
-} from './pagos'
+import { eliminarPago, getPago, getPagos, type PagosQuery } from './pagos'
 import { loadSession } from './session'
 
 vi.mock('./api', async (importOriginal) => {

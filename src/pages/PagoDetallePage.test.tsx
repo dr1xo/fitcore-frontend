@@ -76,9 +76,7 @@ describe('PagoDetallePage', () => {
     expect(screen.getByLabelText(/^Medio de pago/)).toHaveValue('debito')
     expect(screen.getByLabelText(/^Registrado por/)).toHaveValue('Ana Pérez')
 
-    expect(
-      screen.getByRole('heading', { name: 'Pago #1' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Pago #1' })).toBeInTheDocument()
 
     expect(screen.getByLabelText(/^Fecha de pago/)).toBeDisabled()
     expect(screen.getByLabelText(/^Monto/)).toBeDisabled()
@@ -98,9 +96,7 @@ describe('PagoDetallePage', () => {
       screen.getByRole('link', { name: /Volver al listado/ }),
     ).toHaveAttribute('href', '/pagos')
 
-    await user.click(
-      screen.getByRole('button', { name: 'Ver cuota asociada' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Ver cuota asociada' }))
 
     expect(
       screen.getByRole('heading', { name: 'Detalle de cuota' }),
@@ -114,9 +110,7 @@ describe('PagoDetallePage', () => {
 
     renderPage()
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Anular pago' }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Anular pago' }))
 
     expect(confirmar).toHaveBeenCalledWith(
       '¿Querés anular el pago #1 de Fernández, Martín (08/2026)? La cuota volverá a quedar impaga.',
@@ -133,9 +127,7 @@ describe('PagoDetallePage', () => {
 
     renderPage()
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Anular pago' }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Anular pago' }))
 
     expect(eliminarPago).not.toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'Pago #1' })).toBeInTheDocument()
@@ -150,9 +142,7 @@ describe('PagoDetallePage', () => {
 
     renderPage()
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Anular pago' }),
-    )
+    await user.click(await screen.findByRole('button', { name: 'Anular pago' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No tenés permiso para realizar esta acción',

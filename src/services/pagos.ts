@@ -33,10 +33,7 @@ export async function getPagos(
 }
 
 // GET /pagos/:id
-export async function getPago(
-  id: string,
-  signal?: AbortSignal,
-): Promise<Pago> {
+export async function getPago(id: string, signal?: AbortSignal): Promise<Pago> {
   const response = await apiRequest<ItemResponse<Pago>>(
     `/pagos/${encodeURIComponent(id)}`,
     {
