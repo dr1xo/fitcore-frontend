@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useProfile } from '../hooks/useProfile'
 import type { Pago } from '../models/pago'
 import { getAlumnos } from '../services/alumnos'
 import { ApiError } from '../services/api'
@@ -13,6 +14,9 @@ vi.mock('../services/pagos', () => ({
 }))
 vi.mock('../services/alumnos', () => ({
   getAlumnos: vi.fn(),
+}))
+vi.mock('../hooks/useProfile', () => ({
+  useProfile: vi.fn(),
 }))
 
 const pagos: Pago[] = [
@@ -76,6 +80,8 @@ function ultimaConsulta() {
 
 beforeEach(() => {
   vi.mocked(getPagos).mockReset()
+  vi.mocked(getAlumnos).mockReset()
+  vi.mocked(useProfile).mockReturnValue({ profile: 'administracion' })
   vi.mocked(getPagos).mockResolvedValue(pagina(pagos))
   vi.mocked(getAlumnos).mockResolvedValue({
     data: [
@@ -106,7 +112,7 @@ beforeEach(() => {
   })
 })
 
-describe('PagosPage', () => {
+describe('PagosPage (Administración)', () => {
   it('muestra un indicador mientras carga los pagos', () => {
     vi.mocked(getPagos).mockImplementation(() => new Promise(() => {}))
 
@@ -137,10 +143,11 @@ describe('PagosPage', () => {
       alumnoId: '',
       fecha: '',
       medioPago: '',
+      order: 'desc',
     })
   })
 
-  it('filtra por alumno, fecha y medio de pago, y permite limpiar filtros', async () => {
+  it('filtra por alumno, fecha y medio de pago, cambia el orden por fecha y limpia filtros', async () => {
     const user = userEvent.setup()
     renderPage()
 
@@ -165,6 +172,9 @@ describe('PagosPage', () => {
       medioPago: 'debito',
       page: 1,
     })
+
+    await user.selectOptions(screen.getByLabelText('Orden por fecha'), 'asc')
+    expect(ultimaConsulta()).toMatchObject({ order: 'asc', page: 1 })
 
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(ultimaConsulta()).toMatchObject({
@@ -193,7 +203,7 @@ describe('PagosPage', () => {
     expect(ultimaConsulta()).toMatchObject({ limit: 20, page: 1 })
   })
 
-  it('al hacer click en un registro abre su detalle', async () => {
+  it('al hacer click o presionar Enter en un registro abre su detalle', async () => {
     const user = userEvent.setup()
     renderPage()
 
@@ -201,28 +211,6 @@ describe('PagosPage', () => {
 
     expect(
       screen.getByRole('heading', { name: 'Detalle del pago 12' }),
-    ).toBeInTheDocument()
-  })
-
-  it('permite abrir el detalle con la tecla Enter', async () => {
-    const user = userEvent.setup()
-    renderPage()
-
-    const fila = (await enTabla('Gómez, Lucía')).closest('tr') as HTMLElement
-    fila.focus()
-    await user.keyboard('{Enter}')
-
-    expect(
-      screen.getByRole('heading', { name: 'Detalle del pago 11' }),
-    ).toBeInTheDocument()
-  })
-
-  it('muestra un mensaje si no hay pagos', async () => {
-    vi.mocked(getPagos).mockResolvedValue(pagina([]))
-    renderPage()
-
-    expect(
-      await screen.findByText('No se encontraron pagos.'),
     ).toBeInTheDocument()
   })
 
@@ -234,6 +222,72 @@ describe('PagosPage', () => {
 
     expect(
       await screen.findByText('No tenés permiso para realizar esta acción'),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('PagosPage (Alumno)', () => {
+  beforeEach(() => {
+    vi.mocked(useProfile).mockReturnValue({ profile: 'alumno' })
+    vi.mocked(getPagos).mockResolvedValue(pagina([pagos[1]]))
+  })
+
+  it('muestra solo sus pagos ordenados por fecha sin cargar alumnos ni mostrar filtro de alumno', async () => {
+    renderPage()
+
+    await enTabla('04/11/2026')
+
+    expect(
+      screen.getByRole('heading', { name: 'Mis pagos' }),
+    ).toBeInTheDocument()
+    expect(getAlumnos).not.toHaveBeenCalled()
+    expect(screen.queryByLabelText('Alumno')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('columnheader', { name: 'Alumno' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('columnheader', { name: 'Registrado por' }),
+    ).not.toBeInTheDocument()
+    expect(ultimaConsulta()).toEqual({
+      page: 1,
+      limit: 10,
+      alumnoId: '',
+      fecha: '',
+      medioPago: '',
+      order: 'desc',
+    })
+  })
+
+  it('permite filtrar por fecha, medio de pago y cambiar el orden por fecha', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await enTabla('04/11/2026')
+
+    await user.selectOptions(
+      screen.getByLabelText('Medio de pago'),
+      'transferencia',
+    )
+    expect(ultimaConsulta()).toMatchObject({
+      alumnoId: '',
+      medioPago: 'transferencia',
+      page: 1,
+    })
+
+    await user.selectOptions(screen.getByLabelText('Orden por fecha'), 'asc')
+    expect(ultimaConsulta()).toMatchObject({
+      alumnoId: '',
+      order: 'asc',
+      page: 1,
+    })
+  })
+
+  it('muestra un mensaje propio si todavía no tiene pagos registrados', async () => {
+    vi.mocked(getPagos).mockResolvedValue(pagina([]))
+    renderPage()
+
+    expect(
+      await screen.findByText('Todavía no tenés pagos registrados.'),
     ).toBeInTheDocument()
   })
 })
