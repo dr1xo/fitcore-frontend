@@ -1,3 +1,4 @@
+import { ExportarUsuariosButton } from '../components/ExportarUsuariosButton'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -160,6 +161,10 @@ export function UsuariosPage() {
         <Button onClick={() => navigate('/usuarios/nuevo')}>
           Nuevo usuario
         </Button>
+        <ExportarUsuariosButton
+          query={query}
+          disabled={loading || Boolean(error)}
+        />
       </div>
 
       <div className="usuarios-toolbar">

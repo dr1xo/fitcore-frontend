@@ -1,5 +1,15 @@
 .usuarios-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
   margin-bottom: 1rem;
+}
+
+.usuarios-export [role='status'] {
+  max-width: 36rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
 }
 
 .usuarios-toolbar {
