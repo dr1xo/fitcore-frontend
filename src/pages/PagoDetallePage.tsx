@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Alert,
@@ -10,11 +10,22 @@ import {
 import { useProfile } from '../hooks/useProfile'
 import type { MedioPago, Pago } from '../models/pago'
 import { ApiError } from '../services/api'
-import { eliminarPago, getPago } from '../services/pagos'
+import {
+  actualizarPago,
+  eliminarPago,
+  getPago,
+  type ActualizarPagoDTO,
+} from '../services/pagos'
 import { formatMoney, formatPeriodo } from '../utils/format'
 import './PagosPage.css'
 
 type Result = { id: string; pago: Pago } | { id: string; error: string }
+
+// De un pago solo se corrigen el medio y la fecha (PATCH /pagos/:id).
+interface Correccion {
+  medioPago: MedioPago
+  fechaPago: string
+}
 
 const MEDIO_PAGO_OPTIONS: { value: MedioPago; label: string }[] = [
   { value: 'efectivo', label: 'Efectivo' },
@@ -32,6 +43,12 @@ export function PagoDetallePage() {
   const [result, setResult] = useState<Result | null>(null)
   const [anulando, setAnulando] = useState(false)
   const [errorAnulacion, setErrorAnulacion] = useState<string | null>(null)
+
+  const [correccion, setCorreccion] = useState<Correccion | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null)
+  const [exito, setExito] = useState(false)
+  const editando = correccion !== null
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,6 +73,64 @@ export function PagoDetallePage() {
   const loading = result === null || result.id !== id
   const pago = !loading && result && 'pago' in result ? result.pago : null
   const error = !loading && result && 'error' in result ? result.error : null
+
+  function iniciarEdicion() {
+    if (!pago) return
+    setCorreccion({ medioPago: pago.medioPago, fechaPago: pago.fechaPago })
+    setErrorGuardado(null)
+    setExito(false)
+  }
+
+  function cancelarEdicion() {
+    if (guardando) return
+    setCorreccion(null)
+    setErrorGuardado(null)
+  }
+
+  function cambiar(campo: keyof Correccion, valor: string) {
+    setCorreccion((actual) => (actual ? { ...actual, [campo]: valor } : actual))
+    setErrorGuardado(null)
+  }
+
+  async function guardar(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!pago || !correccion || guardando) return
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(correccion.fechaPago)) {
+      setErrorGuardado('Ingresá una fecha de pago válida.')
+      return
+    }
+
+    // Se mandan solo los campos que cambiaron.
+    const cambios: ActualizarPagoDTO = {}
+    if (correccion.medioPago !== pago.medioPago) {
+      cambios.medioPago = correccion.medioPago
+    }
+    if (correccion.fechaPago !== pago.fechaPago) {
+      cambios.fechaPago = correccion.fechaPago
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      setErrorGuardado('No hay cambios para guardar.')
+      return
+    }
+
+    setGuardando(true)
+    setErrorGuardado(null)
+
+    try {
+      const actualizado = await actualizarPago(pago.id, cambios)
+      setResult({ id, pago: actualizado })
+      setCorreccion(null)
+      setExito(true)
+    } catch (err: unknown) {
+      setErrorGuardado(
+        err instanceof ApiError ? err.message : 'No se pudo guardar el pago.',
+      )
+    } finally {
+      setGuardando(false)
+    }
+  }
 
   async function anular() {
     if (!pago || anulando) return
@@ -96,17 +171,30 @@ export function PagoDetallePage() {
             {formatPeriodo(pago.cuota.periodo)}
           </p>
 
-          <form className="pago-form" noValidate>
+          <form
+            className="pago-form"
+            noValidate
+            onSubmit={guardar}
+            aria-busy={guardando}
+          >
             {esAdmin && (
               <Alert type="info">
-                Los pagos no se editan para conservar trazabilidad. Si se cargó
-                con error, podés anularlo y registrar uno nuevo.
+                De un pago solo se pueden corregir el medio y la fecha. Si el
+                monto o la cuota están mal, anulalo y registrá uno nuevo, así
+                queda trazabilidad.
               </Alert>
             )}
 
+            {exito && (
+              <Alert type="success">Pago actualizado correctamente.</Alert>
+            )}
+            {errorGuardado && <Alert type="error">{errorGuardado}</Alert>}
             {errorAnulacion && <Alert type="error">{errorAnulacion}</Alert>}
 
-            <fieldset className="pago-form__fieldset" disabled>
+            <fieldset
+              className="pago-form__fieldset"
+              disabled={!editando || guardando}
+            >
               <legend>Datos del pago</legend>
 
               <div className="pago-form__grid">
@@ -146,9 +234,11 @@ export function PagoDetallePage() {
                   name="fechaPago"
                   label="Fecha de pago"
                   type="date"
-                  value={pago.fechaPago}
-                  readOnly
-                  disabled
+                  value={correccion ? correccion.fechaPago : pago.fechaPago}
+                  readOnly={!editando}
+                  disabled={!editando}
+                  required={editando}
+                  onChange={(event) => cambiar('fechaPago', event.target.value)}
                 />
 
                 <FormField
@@ -163,9 +253,10 @@ export function PagoDetallePage() {
                   name="medioPago"
                   label="Medio de pago"
                   options={MEDIO_PAGO_OPTIONS}
-                  value={pago.medioPago}
-                  onChange={() => {}}
-                  disabled
+                  value={correccion ? correccion.medioPago : pago.medioPago}
+                  onChange={(event) => cambiar('medioPago', event.target.value)}
+                  disabled={!editando}
+                  required={editando}
                 />
 
                 <FormField
@@ -178,8 +269,33 @@ export function PagoDetallePage() {
               </div>
             </fieldset>
 
-            {esAdmin && (
+            {esAdmin && editando && (
               <div className="pago-form__actions">
+                <Button key="guardar" type="submit" loading={guardando}>
+                  {guardando ? 'Guardando...' : 'Guardar'}
+                </Button>
+
+                <Button
+                  key="cancelar"
+                  variant="secondary"
+                  disabled={guardando}
+                  onClick={cancelarEdicion}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            )}
+
+            {esAdmin && !editando && (
+              <div className="pago-form__actions">
+                <Button
+                  key="editar"
+                  disabled={anulando}
+                  onClick={iniciarEdicion}
+                >
+                  Editar
+                </Button>
+
                 <Button
                   variant="secondary"
                   disabled={anulando}
