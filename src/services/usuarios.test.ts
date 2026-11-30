@@ -4,6 +4,7 @@ import { loadSession } from './session'
 import {
   actualizarUsuario,
   cambiarPerfil,
+  crearUsuario,
   getUsuario,
   getUsuarios,
 } from './usuarios'
@@ -121,6 +122,34 @@ describe('cambiarPerfil', () => {
     expect(apiRequest).toHaveBeenCalledWith('/usuarios/11/perfil', {
       method: 'PATCH',
       body: { perfil: 'Profesor' },
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+})
+
+describe('crearUsuario', () => {
+  it('llama a POST /usuarios con los datos y el token', async () => {
+    const datos = {
+      nombre: 'Juan Gómez',
+      email: 'juan@mail.com',
+      password: 'clave1234',
+      perfil: 'Profesor' as const,
+    }
+    vi.mocked(apiRequest).mockResolvedValue({
+      data: {
+        id: 131,
+        nombre: 'Juan Gómez',
+        email: 'juan@mail.com',
+        perfil: 'Profesor',
+        activo: true,
+      },
+    })
+
+    await expect(crearUsuario(datos)).resolves.toMatchObject({ id: 131 })
+
+    expect(apiRequest).toHaveBeenCalledWith('/usuarios', {
+      method: 'POST',
+      body: datos,
       headers: { Authorization: 'Bearer token-de-prueba' },
     })
   })
