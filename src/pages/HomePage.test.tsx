@@ -128,12 +128,8 @@ describe('HomePage', () => {
 
     expect(screen.getByText('Funcional inicial mañana')).toBeInTheDocument()
     expect(screen.getByText('08:00 - 09:00')).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /Usuarios/ }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /Cuotas/ }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Usuarios/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Cuotas/ })).toBeInTheDocument()
   })
 
   it('cambia las estadísticas y accesos rápidos para el perfil Profesor', async () => {
@@ -155,9 +151,7 @@ describe('HomePage', () => {
     ).not.toBeInTheDocument()
 
     expect(screen.getByText('Funcional inicial tarde')).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /Mis clases/ }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Mis clases/ })).toBeInTheDocument()
     expect(
       screen.queryByRole('link', { name: /Usuarios/ }),
     ).not.toBeInTheDocument()
@@ -200,8 +194,6 @@ describe('HomePage', () => {
     expect(
       await screen.findByText('La sesión es inválida o venció'),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /Usuarios/ }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Usuarios/ })).toBeInTheDocument()
   })
 })

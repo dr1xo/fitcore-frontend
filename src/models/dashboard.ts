@@ -61,7 +61,4 @@ export interface DashboardAlumno {
   clasesDeHoy: DashboardClaseDelDia[]
 }
 
-export type DashboardData =
-  | DashboardAdmin
-  | DashboardProfesor
-  | DashboardAlumno
+export type DashboardData = DashboardAdmin | DashboardProfesor | DashboardAlumno

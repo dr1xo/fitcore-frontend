@@ -136,8 +136,7 @@ export function HomePage() {
   }, [profile])
 
   const loading = result === null || result.profile !== profile
-  const dashboard =
-    !loading && result && 'data' in result ? result.data : null
+  const dashboard = !loading && result && 'data' in result ? result.data : null
   const error = !loading && result && 'error' in result ? result.error : null
   const stats = dashboard ? buildStats(dashboard) : []
 
