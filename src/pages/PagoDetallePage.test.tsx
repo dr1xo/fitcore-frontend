@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Pago } from '../models/pago'
 import { ApiError } from '../services/api'
-import { eliminarPago, getPago } from '../services/pagos'
+import { actualizarPago, eliminarPago, getPago } from '../services/pagos'
 import { formatMoney } from '../utils/format'
 import { PagoDetallePage } from './PagoDetallePage'
 import { useProfile } from '../hooks/useProfile'
@@ -16,6 +16,7 @@ vi.mock('../hooks/useProfile', () => ({
 vi.mock('../services/pagos', () => ({
   getPago: vi.fn(),
   eliminarPago: vi.fn(),
+  actualizarPago: vi.fn(),
 }))
 
 const pago: Pago = {
@@ -88,8 +89,90 @@ describe('PagoDetallePage', () => {
     expect(screen.getByLabelText(/^Monto/)).toBeDisabled()
     expect(screen.getByLabelText(/^Medio de pago/)).toBeDisabled()
     expect(
-      screen.getByText(/no se editan para conservar trazabilidad/i),
+      screen.getByText(/solo se pueden corregir el medio y la fecha/i),
     ).toBeVisible()
+  })
+
+  it('al editar solo se habilitan el medio y la fecha de pago', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Editar' }))
+
+    expect(screen.getByLabelText(/^Medio de pago/)).toBeEnabled()
+    expect(screen.getByLabelText(/^Fecha de pago/)).toBeEnabled()
+    expect(screen.getByLabelText(/^Monto/)).toBeDisabled()
+    expect(screen.getByLabelText(/^Alumno/)).toBeDisabled()
+    expect(screen.getByLabelText(/^ID de cuota/)).toBeDisabled()
+    expect(
+      screen.queryByRole('button', { name: 'Anular pago' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('al guardar manda solo lo que cambió y muestra el pago actualizado', async () => {
+    const user = userEvent.setup()
+    vi.mocked(actualizarPago).mockResolvedValue({
+      ...pago,
+      medioPago: 'transferencia',
+    })
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Editar' }))
+    await user.selectOptions(
+      screen.getByLabelText(/^Medio de pago/),
+      'transferencia',
+    )
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(actualizarPago).toHaveBeenCalledWith(1, {
+      medioPago: 'transferencia',
+    })
+    expect(
+      await screen.findByText('Pago actualizado correctamente.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Medio de pago/)).toHaveValue('transferencia')
+    expect(screen.getByLabelText(/^Medio de pago/)).toBeDisabled()
+  })
+
+  it('si no hay cambios avisa y no llama al back', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Editar' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(screen.getByText('No hay cambios para guardar.')).toBeInTheDocument()
+    expect(actualizarPago).not.toHaveBeenCalled()
+  })
+
+  it('muestra el error del back al guardar y sigue en modo edición', async () => {
+    const user = userEvent.setup()
+    vi.mocked(actualizarPago).mockRejectedValue(
+      new ApiError('fechaPago debe ser una fecha válida AAAA-MM-DD', 400),
+    )
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Editar' }))
+    await user.selectOptions(screen.getByLabelText(/^Medio de pago/), 'credito')
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'fechaPago debe ser una fecha válida AAAA-MM-DD',
+    )
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeInTheDocument()
+  })
+
+  it('Cancelar descarta los cambios y vuelve a solo lectura', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Editar' }))
+    await user.selectOptions(screen.getByLabelText(/^Medio de pago/), 'credito')
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.getByLabelText(/^Medio de pago/)).toHaveValue('debito')
+    expect(screen.getByLabelText(/^Medio de pago/)).toBeDisabled()
+    expect(actualizarPago).not.toHaveBeenCalled()
   })
 
   it('permite abrir la cuota asociada y volver al listado', async () => {
@@ -189,6 +272,9 @@ describe('PagoDetallePage', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Ver cuota asociada' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Editar' }),
     ).not.toBeInTheDocument()
   })
 })
