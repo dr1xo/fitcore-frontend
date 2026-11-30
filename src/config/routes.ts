@@ -24,6 +24,12 @@ export const APP_ROUTES: AppRoute[] = [
     description: 'Clases a las que ya estás anotado',
     profiles: ['alumno'],
   },
+    {
+    path: '/mis-cuotas',
+    label: 'Mis cuotas',
+    description: 'Estado de tus cuotas y tu historial de pagos',
+    profiles: ['alumno'],
+  },
   {
     path: '/perfil',
     label: 'Mi perfil',
