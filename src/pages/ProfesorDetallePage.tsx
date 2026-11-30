@@ -9,6 +9,8 @@ import {
 } from '../services/profesores'
 import type { ProfesorDetalle } from '../models/profesor'
 import './ProfesorDetallePage.css'
+import { getClases } from '../services/clases'
+import type { Clase } from '../models/clase'
 
 function obtenerDatos(profesor: ProfesorDetalle): ActualizarProfesorDTO {
   return {
@@ -33,6 +35,9 @@ export function ProfesorDetallePage() {
   const [editando, setEditando] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [clases, setClases] = useState<Clase[]>([])
+  const [loadingClases, setLoadingClases] = useState(true)
+  const [errorClases, setErrorClases] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -60,6 +65,57 @@ export function ProfesorDetallePage() {
         setDatos(null)
         setLoading(false)
       })
+
+    return () => controller.abort()
+  }, [profesorId])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function cargarClases() {
+      setLoadingClases(true)
+      setErrorClases(null)
+      setClases([])
+
+      try {
+        const query = {
+          page: 1,
+          limit: 50,
+          profesorId,
+        }
+
+        const primeraPagina = await getClases(query, controller.signal)
+
+        const resultado = [...primeraPagina.data]
+
+        for (let page = 2; page <= primeraPagina.meta.totalPages; page++) {
+          const response = await getClases(
+            { ...query, page },
+            controller.signal,
+          )
+
+          resultado.push(...response.data)
+        }
+
+        if (!controller.signal.aborted) {
+          setClases(resultado)
+        }
+      } catch (error: unknown) {
+        if (controller.signal.aborted) return
+
+        setErrorClases(
+          error instanceof ApiError
+            ? error.message
+            : 'No se pudieron obtener las clases asignadas.',
+        )
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingClases(false)
+        }
+      }
+    }
+
+    void cargarClases()
 
     return () => controller.abort()
   }, [profesorId])
@@ -263,11 +319,15 @@ export function ProfesorDetallePage() {
           <section className="profesor-detalle-card">
             <h2>Clases asignadas</h2>
 
-            {profesor.clases.length === 0 ? (
+            {loadingClases ? (
+              <Spinner />
+            ) : errorClases ? (
+              <Alert type="error">{errorClases}</Alert>
+            ) : clases.length === 0 ? (
               <p>No tiene clases asignadas.</p>
             ) : (
               <ul className="profesor-detalle-clases">
-                {profesor.clases.map((clase) => (
+                {clases.map((clase) => (
                   <li key={clase.id}>{clase.nombre}</li>
                 ))}
               </ul>
