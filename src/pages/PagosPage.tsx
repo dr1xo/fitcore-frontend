@@ -217,7 +217,7 @@ export function PagosPage() {
     ))
   }
 
-  return (
+return (
     <section>
       <h1 className="page-title">{esAdmin ? 'Pagos' : 'Mis pagos'}</h1>
       <p className="page-subtitle">
@@ -225,6 +225,14 @@ export function PagosPage() {
           ? 'Buscá por alumno, fecha o medio de pago y hacé click en un pago para ver su detalle.'
           : 'Consultá tu historial de pagos ordenado por fecha y hacé click en un registro para ver su detalle.'}
       </p>
+
+      {esAdmin && (
+        <div className="pagos-actions">
+          <Button onClick={() => navigate('/pagos/nuevo')}>
+            Registrar pago
+          </Button>
+        </div>
+      )}
 
       <div className="pagos-toolbar">
         {esAdmin && (

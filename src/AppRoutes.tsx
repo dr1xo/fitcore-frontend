@@ -33,6 +33,7 @@ import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
 import { UsuariosPage } from './pages/UsuariosPage'
 import { PagosPage } from './pages/PagosPage'
 import { PagoDetallePage } from './pages/PagoDetallePage'
+import { PagoNuevoPage } from './pages/PagoNuevoPage'
 
 const CUSTOM_PATHS = [
   '/',
@@ -107,6 +108,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['alumno', 'administracion']}>
                 <PagosPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/pagos/nuevo"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <PagoNuevoPage />
               </ProfileGuard>
             }
           />
