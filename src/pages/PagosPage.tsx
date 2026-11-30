@@ -16,6 +16,7 @@ import { ApiError } from '../services/api'
 import { getPagos, type PagosOrder, type PagosQuery } from '../services/pagos'
 import type { PaginatedResponse } from '../types/api'
 import { formatDate, formatMoney, formatPeriodo } from '../utils/format'
+import { ExportarPagosButton } from '../components/ExportarPagosButton'
 import './PagosPage.css'
 
 const PAGE_SIZES = [5, 10, 20, 50]
@@ -226,13 +227,19 @@ export function PagosPage() {
           : 'Consultá tu historial de pagos ordenado por fecha y hacé click en un registro para ver su detalle.'}
       </p>
 
-      {esAdmin && (
-        <div className="pagos-actions">
+      <div className="pagos-actions">
+        {esAdmin && (
           <Button onClick={() => navigate('/pagos/nuevo')}>
             Registrar pago
           </Button>
-        </div>
-      )}
+        )}
+
+        <ExportarPagosButton
+          query={query}
+          esAdmin={esAdmin}
+          disabled={loading || Boolean(error)}
+        />
+      </div>
 
       <div className="pagos-toolbar">
         {esAdmin && (
