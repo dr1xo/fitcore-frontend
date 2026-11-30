@@ -250,22 +250,22 @@ export function AppRoutes() {
             }
           />
 
-          {APP_ROUTES.filter(
-            (route) => !CUSTOM_PATHS.includes(route.path),
-          ).map((route) => (
-            <Route
-              key={route.path}
-              path={route.path}
-              element={
-                <ProfileGuard profiles={route.profiles}>
-                  <SectionPage
-                    title={route.label}
-                    description={route.description}
-                  />
-                </ProfileGuard>
-              }
-            />
-          ))}
+          {APP_ROUTES.filter((route) => !CUSTOM_PATHS.includes(route.path)).map(
+            (route) => (
+              <Route
+                key={route.path}
+                path={route.path}
+                element={
+                  <ProfileGuard profiles={route.profiles}>
+                    <SectionPage
+                      title={route.label}
+                      description={route.description}
+                    />
+                  </ProfileGuard>
+                }
+              />
+            ),
+          )}
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

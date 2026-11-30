@@ -28,9 +28,9 @@ describe('servicio de cuotas', () => {
     vi.mocked(apiRequest).mockResolvedValue({ data: actualizada })
 
     const controller = new AbortController()
-    await expect(
-      updateCuota('1', datos, controller.signal),
-    ).resolves.toEqual(actualizada)
+    await expect(updateCuota('1', datos, controller.signal)).resolves.toEqual(
+      actualizada,
+    )
 
     expect(apiRequest).toHaveBeenCalledWith('/cuotas/1', {
       method: 'PUT',

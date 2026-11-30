@@ -85,9 +85,7 @@ describe('CuotaDetallePage', () => {
     expect(screen.getByLabelText(/^Fecha de pago/)).toHaveValue('—')
     expect(screen.getByLabelText(/^Medio de pago/)).toHaveValue('—')
 
-    expect(
-      screen.getByRole('heading', { name: 'Cuota 08/2026' }),
-    ).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Cuota 08/2026' })).toBeVisible()
 
     expect(screen.getByLabelText(/^Monto/)).toBeDisabled()
     expect(screen.getByLabelText(/^Fecha de vencimiento/)).toBeDisabled()
@@ -191,9 +189,7 @@ describe('CuotaDetallePage', () => {
     await user.type(screen.getByLabelText(/^Monto/), '0')
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
 
-    expect(
-      await screen.findByText('Ingresá un monto mayor a 0'),
-    ).toBeVisible()
+    expect(await screen.findByText('Ingresá un monto mayor a 0')).toBeVisible()
     expect(updateCuota).not.toHaveBeenCalled()
   })
 
