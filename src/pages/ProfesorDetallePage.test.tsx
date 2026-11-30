@@ -5,10 +5,16 @@ import userEvent from '@testing-library/user-event'
 import { getProfesorPorId, actualizarProfesor } from '../services/profesores'
 import { ProfesorDetallePage } from './ProfesorDetallePage'
 import type { ProfesorDetalle } from '../models/profesor'
+import { getClases } from '../services/clases'
+import type { Clase } from '../models/clase'
 
 vi.mock('../services/profesores', () => ({
   getProfesorPorId: vi.fn(),
   actualizarProfesor: vi.fn(),
+}))
+
+vi.mock('../services/clases', () => ({
+  getClases: vi.fn(),
 }))
 
 const profesor: ProfesorDetalle = {
@@ -28,6 +34,20 @@ const profesor: ProfesorDetalle = {
   ],
 }
 
+const clase: Clase = {
+  id: 1,
+  nombre: 'Entrenamiento funcional',
+  tipo: 'Funcional',
+  cupoMaximo: 20,
+  cuposOcupados: 5,
+  cuposDisponibles: 15,
+  profesor: {
+    id: 7,
+    nombre: 'Lucas',
+    apellido: 'Romero',
+  },
+}
+
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/profesores/7']}>
@@ -44,6 +64,16 @@ describe('ProfesorDetallePage', () => {
 
     vi.mocked(getProfesorPorId).mockResolvedValue({
       data: profesor,
+    })
+
+    vi.mocked(getClases).mockResolvedValue({
+      data: [clase],
+      meta: {
+        page: 1,
+        limit: 50,
+        total: 1,
+        totalPages: 1,
+      },
     })
   })
 
@@ -76,7 +106,9 @@ describe('ProfesorDetallePage', () => {
     expect(screen.getByLabelText(/^Nombre/)).toBeDisabled()
     expect(screen.getByLabelText(/^Especialidad/)).toBeDisabled()
 
-    expect(screen.getByText('Entrenamiento funcional')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Entrenamiento funcional'),
+    ).toBeInTheDocument()
   })
 
   it('habilita los campos al presionar Editar', async () => {
@@ -197,5 +229,140 @@ describe('ProfesorDetallePage', () => {
 
     expect(actualizarProfesor).not.toHaveBeenCalled()
     expect(screen.getByLabelText(/^Nombre/)).toBeInvalid()
+  })
+  it('consulta las clases utilizando el ID del profesor', async () => {
+    renderPage()
+
+    await screen.findByText('Entrenamiento funcional')
+
+    expect(getClases).toHaveBeenCalledWith(
+      {
+        page: 1,
+        limit: 50,
+        profesorId: 7,
+      },
+      expect.any(AbortSignal),
+    )
+  })
+  it('muestra las clases devueltas por el servicio de clases', async () => {
+    vi.mocked(getClases).mockResolvedValue({
+      data: [
+        {
+          ...clase,
+          nombre: 'Funcional avanzado',
+        },
+      ],
+      meta: {
+        page: 1,
+        limit: 50,
+        total: 1,
+        totalPages: 1,
+      },
+    })
+
+    renderPage()
+
+    expect(await screen.findByText('Funcional avanzado')).toBeInTheDocument()
+
+    expect(
+      screen.queryByText('Entrenamiento funcional'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('muestra un mensaje cuando el profesor no tiene clases asignadas', async () => {
+    vi.mocked(getClases).mockResolvedValue({
+      data: [],
+      meta: {
+        page: 1,
+        limit: 50,
+        total: 0,
+        totalPages: 0,
+      },
+    })
+
+    renderPage()
+
+    expect(
+      await screen.findByText('No tiene clases asignadas.'),
+    ).toBeInTheDocument()
+  })
+  it('muestra un indicador mientras carga las clases asignadas', async () => {
+    vi.mocked(getClases).mockImplementation(() => new Promise(() => {}))
+
+    renderPage()
+
+    expect(await screen.findByLabelText(/^Nombre/)).toHaveValue('Lucas')
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando')
+  })
+
+  it('muestra un indicador mientras carga las clases asignadas', async () => {
+    vi.mocked(getClases).mockImplementation(() => new Promise(() => {}))
+
+    renderPage()
+
+    expect(await screen.findByLabelText(/^Nombre/)).toHaveValue('Lucas')
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando')
+  })
+
+  it('muestra un error cuando falla la consulta de clases', async () => {
+    vi.mocked(getClases).mockRejectedValue(new Error('Error de conexión'))
+
+    renderPage()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudieron obtener las clases asignadas.',
+    )
+  })
+
+  it('obtiene las clases asignadas de todas las páginas', async () => {
+    vi.mocked(getClases)
+      .mockResolvedValueOnce({
+        data: [clase],
+        meta: {
+          page: 1,
+          limit: 50,
+          total: 51,
+          totalPages: 2,
+        },
+      })
+      .mockResolvedValueOnce({
+        data: [
+          {
+            ...clase,
+            id: 2,
+            nombre: 'Funcional avanzado',
+          },
+        ],
+        meta: {
+          page: 2,
+          limit: 50,
+          total: 51,
+          totalPages: 2,
+        },
+      })
+
+    renderPage()
+
+    expect(
+      await screen.findByText('Entrenamiento funcional'),
+    ).toBeInTheDocument()
+
+    expect(screen.getByText('Funcional avanzado')).toBeInTheDocument()
+
+    expect(getClases).toHaveBeenCalledTimes(2)
+
+    expect(getClases).toHaveBeenNthCalledWith(
+      1,
+      { page: 1, limit: 50, profesorId: 7 },
+      expect.any(AbortSignal),
+    )
+
+    expect(getClases).toHaveBeenNthCalledWith(
+      2,
+      { page: 2, limit: 50, profesorId: 7 },
+      expect.any(AbortSignal),
+    )
   })
 })
