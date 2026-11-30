@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiRequest } from './api'
 import {
+  actualizarPago,
   crearPago,
   eliminarPago,
   getPago,
@@ -41,6 +42,38 @@ beforeEach(() => {
   vi.mocked(apiRequest).mockReset()
   vi.mocked(loadSession).mockReset()
   vi.mocked(loadSession).mockReturnValue(sesion)
+})
+
+describe('actualizarPago', () => {
+  it('llama a PATCH con el medio y la fecha, el token y la señal', async () => {
+    const corregido = { id: 7, medioPago: 'transferencia' }
+    vi.mocked(apiRequest).mockResolvedValue({ data: corregido })
+    const controller = new AbortController()
+
+    await expect(
+      actualizarPago(
+        7,
+        { medioPago: 'transferencia', fechaPago: '2026-11-28' },
+        controller.signal,
+      ),
+    ).resolves.toEqual(corregido)
+
+    expect(apiRequest).toHaveBeenCalledWith('/pagos/7', {
+      method: 'PATCH',
+      body: { medioPago: 'transferencia', fechaPago: '2026-11-28' },
+      signal: controller.signal,
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+
+  it('sin sesión falla con 401 y no llama al back', async () => {
+    vi.mocked(loadSession).mockReturnValue(null)
+
+    await expect(
+      actualizarPago(7, { medioPago: 'efectivo' }),
+    ).rejects.toBeInstanceOf(ApiError)
+    expect(apiRequest).not.toHaveBeenCalled()
+  })
 })
 
 describe('getPagos', () => {
