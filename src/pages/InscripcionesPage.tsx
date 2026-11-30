@@ -241,6 +241,9 @@ export function InscripcionesPage() {
       </p>
 
       <div className="inscripciones-actions">
+        <Button onClick={() => navigate('/inscripciones/nueva')}>
+          Nueva inscripción
+        </Button>
         <ExportarInscripcionesButton
           query={query}
           disabled={loading || Boolean(error)}
