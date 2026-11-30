@@ -6,22 +6,12 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Clase } from '../models/clase'
 import type { Inscripcion } from '../models/inscripcion'
 import { getMiPerfil } from '../services/auth'
 import { getClases } from '../services/clases'
-import {
-  getInscripciones,
-  inscribirse,
-} from '../services/inscripciones'
+import { getInscripciones, inscribirse } from '../services/inscripciones'
 import { ClasesDisponiblesPage } from './ClasesDisponiblesPage'
 
 vi.mock('../services/auth', () => ({
@@ -37,11 +27,7 @@ vi.mock('../services/inscripciones', () => ({
   inscribirse: vi.fn(),
 }))
 
-function crearClase(
-  id: number,
-  nombre: string,
-  disponibles: number,
-): Clase {
+function crearClase(id: number, nombre: string, disponibles: number): Clase {
   return {
     id,
     nombre,
@@ -96,9 +82,7 @@ beforeEach(() => {
     pagina([crearClase(1, 'Funcional mañana', 5)]),
   )
 
-  vi.mocked(getInscripciones).mockResolvedValue(
-    pagina<Inscripcion>([]),
-  )
+  vi.mocked(getInscripciones).mockResolvedValue(pagina<Inscripcion>([]))
 })
 
 afterEach(() => {
@@ -111,21 +95,13 @@ describe('TUP-60: información de la clase y sus cupos', () => {
 
     const fila = await obtenerFila('Funcional mañana')
 
-    expect(
-      within(fila).getByText('Funcional mañana'),
-    ).toBeInTheDocument()
+    expect(within(fila).getByText('Funcional mañana')).toBeInTheDocument()
 
-    expect(
-      within(fila).getByText('Funcional'),
-    ).toBeInTheDocument()
+    expect(within(fila).getByText('Funcional')).toBeInTheDocument()
 
-    expect(
-      within(fila).getByText('Federico Martínez'),
-    ).toBeInTheDocument()
+    expect(within(fila).getByText('Federico Martínez')).toBeInTheDocument()
 
-    expect(
-      within(fila).getByText('5 de 20'),
-    ).toBeInTheDocument()
+    expect(within(fila).getByText('5 de 20')).toBeInTheDocument()
   })
 
   it('muestra cero cupos cuando la clase está completa', async () => {
@@ -137,9 +113,7 @@ describe('TUP-60: información de la clase y sus cupos', () => {
 
     const fila = await obtenerFila('Spinning completo')
 
-    expect(
-      within(fila).getByText('0 de 20'),
-    ).toBeInTheDocument()
+    expect(within(fila).getByText('0 de 20')).toBeInTheDocument()
   })
 
   it('muestra el cupo correspondiente a cada clase sin mezclarlos', async () => {
@@ -154,21 +128,15 @@ describe('TUP-60: información de la clase y sus cupos', () => {
     render(<ClasesDisponiblesPage />)
 
     expect(
-      within(await obtenerFila('Funcional mañana')).getByText(
-        '1 de 20',
-      ),
+      within(await obtenerFila('Funcional mañana')).getByText('1 de 20'),
     ).toBeInTheDocument()
 
     expect(
-      within(await obtenerFila('Spinning completo')).getByText(
-        '0 de 20',
-      ),
+      within(await obtenerFila('Spinning completo')).getByText('0 de 20'),
     ).toBeInTheDocument()
 
     expect(
-      within(await obtenerFila('Yoga tarde')).getByText(
-        '20 de 20',
-      ),
+      within(await obtenerFila('Yoga tarde')).getByText('20 de 20'),
     ).toBeInTheDocument()
   })
 })
@@ -203,11 +171,7 @@ describe('TUP-72: botón de inscripción según cupo', () => {
   it('permite ocupar el último cupo y actualiza el listado', async () => {
     const user = userEvent.setup()
 
-    const claseDisponible = crearClase(
-      1,
-      'Funcional último cupo',
-      1,
-    )
+    const claseDisponible = crearClase(1, 'Funcional último cupo', 1)
 
     const claseCompleta = {
       ...claseDisponible,
@@ -257,14 +221,10 @@ describe('TUP-72: botón de inscripción según cupo', () => {
     expect(inscribirse).toHaveBeenCalledWith(7, 1)
 
     expect(
-      await screen.findByText(
-        'Te inscribiste a Funcional último cupo.',
-      ),
+      await screen.findByText('Te inscribiste a Funcional último cupo.'),
     ).toBeInTheDocument()
 
-    const filaActualizada = await obtenerFila(
-      'Funcional último cupo',
-    )
+    const filaActualizada = await obtenerFila('Funcional último cupo')
 
     expect(
       await within(filaActualizada).findByText('0 de 20'),
@@ -303,9 +263,7 @@ describe('TUP-72: botón de inscripción según cupo', () => {
 
     const fila = await obtenerFila('Funcional mañana')
 
-    expect(
-      within(fila).getByText('5 de 20'),
-    ).toBeInTheDocument()
+    expect(within(fila).getByText('5 de 20')).toBeInTheDocument()
 
     const boton = await within(fila).findByRole('button', {
       name: 'Inscripto',

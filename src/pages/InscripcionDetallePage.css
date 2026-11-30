@@ -68,10 +68,7 @@
 
 .inscripcion-detalle__grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 220px), 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1rem;
 }
 
@@ -81,10 +78,7 @@
 
 .inscripcion-detalle__resumen {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 220px), 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1rem;
   margin: 1.5rem 0 0;
   padding-top: 1.25rem;

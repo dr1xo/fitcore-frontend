@@ -1,6 +1,7 @@
 import type { Alumno, AlumnoEstado } from '../types/alumno'
 import type { ItemResponse, PaginatedResponse } from '../types/api'
-import { apiGet, apiRequest } from './api'
+import { ApiError, apiGet, apiRequest } from './api'
+import { loadSession } from './session'
 
 export interface AlumnosQuery {
   page: number
@@ -8,7 +9,6 @@ export interface AlumnosQuery {
   search: string
   estado: '' | AlumnoEstado // '' = todos
 }
-
 
 // GET /alumnos?page=1&limit=10&search=gomez&estado=activo
 export function getAlumnos(
@@ -49,6 +49,31 @@ export async function updateAlumno(
   const response = await apiRequest<ItemResponse<Alumno>>(
     `/alumnos/${encodeURIComponent(id)}`,
     { method: 'PUT', body: datos, signal },
+  )
+  return response.data
+}
+
+// Datos del alumno logueado. El alumnoId sale de /auth/me (la sesión), nunca de la URL,
+// así que el alumno solo puede pedir sus propios datos. Devuelve null si el usuario
+// no tiene un alumno asociado.
+export async function getMiAlumno(
+  signal?: AbortSignal,
+): Promise<Alumno | null> {
+  const session = loadSession()
+  if (!session) throw new ApiError('No hay sesión iniciada', 401)
+
+  const headers = { Authorization: `Bearer ${session.token}` }
+
+  const me = await apiRequest<ItemResponse<{ alumnoId?: number }>>('/auth/me', {
+    signal,
+    headers,
+  })
+  const alumnoId = me.data.alumnoId
+  if (alumnoId === undefined) return null
+
+  const response = await apiRequest<ItemResponse<Alumno>>(
+    `/alumnos/${alumnoId}`,
+    { signal, headers },
   )
   return response.data
 }

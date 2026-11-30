@@ -3,10 +3,7 @@ import { Alert, Pagination, Spinner } from '../components/ui'
 import { useSession } from '../hooks/useSession'
 import { ApiError } from '../services/api'
 import { getClases } from '../services/clases'
-import {
-  getDetalleMiClase,
-  type DetalleMiClase,
-} from '../services/mis-clases'
+import { getDetalleMiClase, type DetalleMiClase } from '../services/mis-clases'
 import type { Clase } from '../models/clase'
 import type { DiaSemana } from '../models/horario'
 import type { PaginatedResponse } from '../types/api'
@@ -157,9 +154,7 @@ function ListadoMisClases() {
                   type="button"
                   aria-expanded={abierta}
                   aria-controls={`detalle-mi-clase-${clase.id}`}
-                  onClick={() =>
-                    setSeleccionada(abierta ? null : clase.id)
-                  }
+                  onClick={() => setSeleccionada(abierta ? null : clase.id)}
                 >
                   {abierta
                     ? 'Ocultar horarios y alumnos'

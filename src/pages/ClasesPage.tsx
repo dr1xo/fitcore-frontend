@@ -116,18 +116,14 @@ export function ClasesPage() {
   const current = result?.key === key ? result : null
   const loading = current === null
 
-  const response =
-    current && 'response' in current ? current.response : null
+  const response = current && 'response' in current ? current.response : null
 
   const error = current && 'error' in current ? current.error : null
 
   const clases = response?.data ?? []
   const meta = response?.meta
 
-  const from =
-    meta && clases.length > 0
-      ? (meta.page - 1) * meta.limit + 1
-      : 0
+  const from = meta && clases.length > 0 ? (meta.page - 1) * meta.limit + 1 : 0
 
   const to = clases.length > 0 ? from + clases.length - 1 : 0
 
@@ -192,8 +188,7 @@ export function ClasesPage() {
           onChange={(event) =>
             changeQuery({
               diaSemana: (event.target.value || undefined) as
-                | DiaSemana
-                | undefined,
+                DiaSemana | undefined,
             })
           }
         />
@@ -206,9 +201,7 @@ export function ClasesPage() {
             { value: 'true', label: 'Con cupo' },
             { value: 'false', label: 'Sin cupo' },
           ]}
-          value={
-            query.conCupo === undefined ? '' : String(query.conCupo)
-          }
+          value={query.conCupo === undefined ? '' : String(query.conCupo)}
           onChange={(event) =>
             changeQuery({
               conCupo:
@@ -226,8 +219,7 @@ export function ClasesPage() {
           value={query.sortBy ?? 'nombre'}
           onChange={(event) =>
             changeQuery({
-              sortBy: (event.target.value ||
-                'nombre') as ClasesQuery['sortBy'],
+              sortBy: (event.target.value || 'nombre') as ClasesQuery['sortBy'],
             })
           }
         />
@@ -309,8 +301,7 @@ export function ClasesPage() {
                       <td>{clase.tipo}</td>
 
                       <td>
-                        {clase.profesor.apellido},{' '}
-                        {clase.profesor.nombre}
+                        {clase.profesor.apellido}, {clase.profesor.nombre}
                       </td>
 
                       <td>{clase.cupoMaximo}</td>

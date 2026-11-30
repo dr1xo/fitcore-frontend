@@ -65,10 +65,10 @@ export async function getMisCuotas(signal?: AbortSignal): Promise<Cuota[]> {
 
   const headers = { Authorization: `Bearer ${session.token}` }
 
-  const me = await apiRequest<ItemResponse<{ alumnoId?: number }>>(
-    '/auth/me',
-    { signal, headers },
-  )
+  const me = await apiRequest<ItemResponse<{ alumnoId?: number }>>('/auth/me', {
+    signal,
+    headers,
+  })
   const alumnoId = me.data.alumnoId
   if (alumnoId === undefined) return []
 

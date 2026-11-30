@@ -2,8 +2,8 @@ export type {
   PaginationMeta,
   PaginatedResponse,
   ItemResponse,
-} from "../types/api";
+} from '../types/api'
 
 export interface ApiFailure {
-  error: string;
+  error: string
 }

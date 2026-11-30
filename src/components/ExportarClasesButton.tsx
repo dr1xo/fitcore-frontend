@@ -8,10 +8,7 @@ interface Props {
   disabled?: boolean
 }
 
-export function ExportarClasesButton({
-  query,
-  disabled = false,
-}: Props) {
+export function ExportarClasesButton({ query, disabled = false }: Props) {
   const [exportando, setExportando] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const controllerRef = useRef<AbortController | null>(null)
@@ -91,12 +88,8 @@ export function ExportarClasesButton({
       )
 
       const filtros = [
-        consulta.search?.trim()
-          ? `Nombre: ${consulta.search.trim()}`
-          : '',
-        consulta.tipo?.trim()
-          ? `Tipo: ${consulta.tipo.trim()}`
-          : '',
+        consulta.search?.trim() ? `Nombre: ${consulta.search.trim()}` : '',
+        consulta.tipo?.trim() ? `Tipo: ${consulta.tipo.trim()}` : '',
         consulta.profesorId !== undefined
           ? `Profesor ID: ${consulta.profesorId}`
           : '',
