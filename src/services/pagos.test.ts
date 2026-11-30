@@ -1,0 +1,98 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, apiRequest } from './api'
+import { getPagos, type PagosQuery } from './pagos'
+import { loadSession } from './session'
+
+vi.mock('./api', async (importOriginal) => {
+  const original = await importOriginal<typeof import('./api')>()
+  return { ...original, apiRequest: vi.fn() }
+})
+
+vi.mock('./session', () => ({
+  loadSession: vi.fn(),
+}))
+
+const sesion = {
+  token: 'token-de-prueba',
+  usuario: {
+    id: 1,
+    nombre: 'Ana Pérez',
+    email: 'admin@fitcore.com',
+    perfil: 'Administración' as const,
+    activo: true,
+  },
+}
+
+const consulta: PagosQuery = {
+  page: 1,
+  limit: 10,
+  alumnoId: '',
+  fecha: '',
+  medioPago: '',
+}
+
+beforeEach(() => {
+  vi.mocked(apiRequest).mockReset()
+  vi.mocked(loadSession).mockReset()
+  vi.mocked(loadSession).mockReturnValue(sesion)
+})
+
+describe('getPagos', () => {
+  it('pide el listado paginado ordenado por fechaPago descendente con token', async () => {
+    const respuesta = {
+      data: [],
+      meta: { page: 2, limit: 20, total: 0, totalPages: 0 },
+    }
+    vi.mocked(apiRequest).mockResolvedValue(respuesta)
+
+    await expect(getPagos({ ...consulta, page: 2, limit: 20 })).resolves.toBe(
+      respuesta,
+    )
+
+    expect(apiRequest).toHaveBeenCalledWith(
+      '/pagos?page=2&limit=20&sortBy=fechaPago&order=desc',
+      {
+        signal: undefined,
+        headers: { Authorization: 'Bearer token-de-prueba' },
+      },
+    )
+  })
+
+  it('envía solo los filtros que tienen valor', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ data: [], meta: {} })
+
+    await getPagos({
+      ...consulta,
+      alumnoId: '7',
+      fecha: '2026-11-05',
+      medioPago: 'transferencia',
+    })
+
+    const url = vi.mocked(apiRequest).mock.calls[0][0]
+    const params = new URLSearchParams(url.split('?')[1])
+
+    expect(params.get('alumnoId')).toBe('7')
+    expect(params.get('fecha')).toBe('2026-11-05')
+    expect(params.get('medioPago')).toBe('transferencia')
+  })
+
+  it('envía la señal de cancelación', async () => {
+    const controller = new AbortController()
+    vi.mocked(apiRequest).mockResolvedValue({ data: [], meta: {} })
+
+    await getPagos(consulta, controller.signal)
+
+    expect(apiRequest).toHaveBeenCalledWith(
+      '/pagos?page=1&limit=10&sortBy=fechaPago&order=desc',
+      expect.objectContaining({ signal: controller.signal }),
+    )
+  })
+
+  it('sin sesión falla con 401 y no llama al back', async () => {
+    vi.mocked(loadSession).mockReturnValue(null)
+
+    await expect(getPagos(consulta)).rejects.toMatchObject({ status: 401 })
+    await expect(getPagos(consulta)).rejects.toBeInstanceOf(ApiError)
+    expect(apiRequest).not.toHaveBeenCalled()
+  })
+})
