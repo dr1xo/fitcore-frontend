@@ -84,7 +84,17 @@
 }
 
 .pagos-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 16px;
+}
+
+.pagos-export [role='status'] {
+  max-width: 36rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
 }
 
 .pago-nuevo__error {
