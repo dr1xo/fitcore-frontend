@@ -2,6 +2,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
+  Button,
   Pagination,
   SearchInput,
   SelectField,
@@ -179,6 +180,12 @@ export function AlumnosPage() {
             })
           }
         />
+        <Button
+          type="button"
+          onClick={() => navigate('/gestion-alumnos/nuevo')}
+        >
+          Nuevo alumno
+        </Button>
       </div>
 
       {error ? (
