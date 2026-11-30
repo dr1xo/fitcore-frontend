@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Pagination, SelectField, Spinner } from '../components/ui'
+import {
+  Alert,
+  Button,
+  Pagination,
+  SelectField,
+  Spinner,
+} from '../components/ui'
 import { ApiError } from '../services/api'
 import {
   getHorarios,
@@ -205,6 +211,12 @@ export function HorariosPage() {
         Buscá por clase, día o profesor y hacé click en un horario para ver su
         detalle.
       </p>
+
+      <div className="horarios-toolbar">
+        <Button type="button" onClick={() => navigate('/horarios/nuevo')}>
+          Nuevo horario
+        </Button>
+      </div>
 
       <div className="horarios-toolbar">
         <SelectField
