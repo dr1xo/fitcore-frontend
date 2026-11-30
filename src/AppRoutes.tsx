@@ -29,6 +29,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { SectionPage } from './pages/SectionPage'
 import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
 import { UsuariosPage } from './pages/UsuariosPage'
+import { PagosPage } from './pages/PagosPage'
 
 const CUSTOM_PATHS = [
   '/',
@@ -43,6 +44,7 @@ const CUSTOM_PATHS = [
   '/usuarios',
   '/mis-reservas',
   '/perfil',
+  '/pagos',
 ]
 
 export function AppRoutes() {
@@ -97,6 +99,27 @@ export function AppRoutes() {
             }
           />
 
+          <Route
+            path="/pagos"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <PagosPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/pagos/:id"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <SectionPage
+                  title="Detalle del pago"
+                  description="Información del pago seleccionado"
+                />
+              </ProfileGuard>
+            }
+          />
+          
           <Route
             path="/cuotas/:id"
             element={

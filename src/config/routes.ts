@@ -61,6 +61,12 @@ export const APP_ROUTES: AppRoute[] = [
     profiles: ['administracion'],
   },
   {
+    path: '/pagos',
+    label: 'Pagos',
+    description: 'Listado, búsqueda y detalle de pagos',
+    profiles: ['administracion'],
+  },
+  {
     path: '/inscripciones',
     label: 'Inscripciones',
     description: 'Listado, búsqueda y detalle de inscripciones',
