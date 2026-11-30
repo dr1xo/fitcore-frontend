@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiRequest } from './api'
-import { getPagos, type PagosQuery } from './pagos'
+import {
+  eliminarPago,
+  getPago,
+  getPagos,
+  type PagosQuery,
+} from './pagos'
 import { loadSession } from './session'
 
 vi.mock('./api', async (importOriginal) => {
@@ -93,6 +98,47 @@ describe('getPagos', () => {
 
     await expect(getPagos(consulta)).rejects.toMatchObject({ status: 401 })
     await expect(getPagos(consulta)).rejects.toBeInstanceOf(ApiError)
+    expect(apiRequest).not.toHaveBeenCalled()
+  })
+})
+
+describe('getPago', () => {
+  it('pide el detalle por id mandando el token y la señal', async () => {
+    const controller = new AbortController()
+    vi.mocked(apiRequest).mockResolvedValue({ data: { id: 5 } })
+
+    await expect(getPago('5', controller.signal)).resolves.toEqual({ id: 5 })
+
+    expect(apiRequest).toHaveBeenCalledWith('/pagos/5', {
+      signal: controller.signal,
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+
+  it('sin sesión falla con 401 y no llama al back', async () => {
+    vi.mocked(loadSession).mockReturnValue(null)
+
+    await expect(getPago('5')).rejects.toMatchObject({ status: 401 })
+    expect(apiRequest).not.toHaveBeenCalled()
+  })
+})
+
+describe('eliminarPago', () => {
+  it('llama a DELETE /pagos/:id con el token', async () => {
+    vi.mocked(apiRequest).mockResolvedValue(undefined)
+
+    await eliminarPago(5)
+
+    expect(apiRequest).toHaveBeenCalledWith('/pagos/5', {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer token-de-prueba' },
+    })
+  })
+
+  it('sin sesión falla con 401 y no llama al back', async () => {
+    vi.mocked(loadSession).mockReturnValue(null)
+
+    await expect(eliminarPago(5)).rejects.toMatchObject({ status: 401 })
     expect(apiRequest).not.toHaveBeenCalled()
   })
 })
