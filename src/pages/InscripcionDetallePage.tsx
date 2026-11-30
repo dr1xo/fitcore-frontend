@@ -11,15 +11,13 @@ import { ApiError } from '../services/api'
 import {
   actualizarInscripcion,
   getInscripcion,
-  type ActualizarInscripcionDTO,
 } from '../services/inscripciones'
 import type { EstadoInscripcion, Inscripcion } from '../models/inscripcion'
 import './InscripcionDetallePage.css'
 
+// De una inscripción solo se edita el estado (PATCH /inscripciones/:id).
+// El alumno, la clase y la fecha se muestran, pero no se modifican.
 interface FormularioInscripcion {
-  alumnoId: string
-  claseId: string
-  fechaInscripcion: string
   estado: EstadoInscripcion
 }
 
@@ -29,12 +27,7 @@ const ESTADO_OPTIONS = [
 ]
 
 function obtenerFormulario(inscripcion: Inscripcion): FormularioInscripcion {
-  return {
-    alumnoId: String(inscripcion.alumno.id),
-    claseId: String(inscripcion.clase.id),
-    fechaInscripcion: inscripcion.fechaInscripcion,
-    estado: inscripcion.estado,
-  }
+  return { estado: inscripcion.estado }
 }
 
 function mensajeError(error: unknown): string {
@@ -118,16 +111,6 @@ function DetalleInscripcion({ id }: { id: string }) {
     setRetry((value) => value + 1)
   }
 
-  function cambiarCampo(
-    campo: 'alumnoId' | 'claseId' | 'fechaInscripcion',
-    valor: string,
-  ) {
-    setDatos((actual) => (actual ? { ...actual, [campo]: valor } : actual))
-
-    setErrorGuardado(null)
-    setExito(false)
-  }
-
   function cambiarEstado(valor: string) {
     if (valor !== 'activa' && valor !== 'cancelada') {
       return
@@ -176,29 +159,10 @@ function DetalleInscripcion({ id }: { id: string }) {
     setErrorGuardado(null)
     setExito(false)
 
-    const alumnoId = Number(datos.alumnoId)
-    const claseId = Number(datos.claseId)
-
-    if (!Number.isSafeInteger(alumnoId) || alumnoId < 1) {
-      setErrorGuardado('El ID del alumno debe ser un entero positivo.')
+    // El back responde 409 si se pide el mismo estado: se avisa sin llamarlo.
+    if (datos.estado === inscripcion.estado) {
+      setErrorGuardado('Elegí un estado distinto al actual.')
       return
-    }
-
-    if (!Number.isSafeInteger(claseId) || claseId < 1) {
-      setErrorGuardado('El ID de la clase debe ser un entero positivo.')
-      return
-    }
-
-    if (!datos.fechaInscripcion) {
-      setErrorGuardado('La fecha de inscripción es obligatoria.')
-      return
-    }
-
-    const payload: ActualizarInscripcionDTO = {
-      alumnoId,
-      claseId,
-      fechaInscripcion: datos.fechaInscripcion,
-      estado: datos.estado,
     }
 
     guardandoRef.current = true
@@ -207,7 +171,7 @@ function DetalleInscripcion({ id }: { id: string }) {
     try {
       const response = await actualizarInscripcion(
         id,
-        payload,
+        { estado: datos.estado },
         controller.signal,
       )
 
@@ -235,8 +199,8 @@ function DetalleInscripcion({ id }: { id: string }) {
       <h1 className="page-title">Detalle de la inscripción</h1>
 
       <p className="page-subtitle">
-        Consultá y editá el alumno, la clase, la fecha y el estado de la
-        inscripción.
+        Consultá los datos de la inscripción y cambiá su estado: cancelarla o
+        volver a activarla.
       </p>
 
       <div className="inscripcion-detalle__toolbar">
@@ -305,37 +269,27 @@ function DetalleInscripcion({ id }: { id: string }) {
                     name="alumnoId"
                     label="ID del alumno"
                     type="number"
-                    min={1}
-                    step={1}
-                    value={datos.alumnoId}
-                    required
-                    onChange={(event) =>
-                      cambiarCampo('alumnoId', event.target.value)
-                    }
+                    value={inscripcion.alumno.id}
+                    disabled
+                    readOnly
                   />
 
                   <FormField
                     name="claseId"
                     label="ID de la clase"
                     type="number"
-                    min={1}
-                    step={1}
-                    value={datos.claseId}
-                    required
-                    onChange={(event) =>
-                      cambiarCampo('claseId', event.target.value)
-                    }
+                    value={inscripcion.clase.id}
+                    disabled
+                    readOnly
                   />
 
                   <FormField
                     name="fechaInscripcion"
                     label="Fecha de inscripción"
                     type="date"
-                    value={datos.fechaInscripcion}
-                    required
-                    onChange={(event) =>
-                      cambiarCampo('fechaInscripcion', event.target.value)
-                    }
+                    value={inscripcion.fechaInscripcion}
+                    disabled
+                    readOnly
                   />
 
                   <SelectField
@@ -365,8 +319,9 @@ function DetalleInscripcion({ id }: { id: string }) {
 
               {editando && (
                 <p className="inscripcion-detalle__ayuda">
-                  El alumno y la clase deben existir. Activar una inscripción
-                  requiere un alumno activo y un lugar disponible.
+                  Solo se puede cambiar el estado. Cancelar libera el lugar en
+                  la clase; volver a activarla requiere un alumno activo y un
+                  lugar disponible.
                 </p>
               )}
 
