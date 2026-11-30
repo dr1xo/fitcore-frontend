@@ -24,6 +24,7 @@ import { MisInscripcionesPage } from './pages/MisInscripcionesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PerfilPage } from './pages/PerfilPage'
 import { ProfesorDetallePage } from './pages/ProfesorDetallePage'
+import { ProfesorNuevoPage } from './pages/ProfesorNuevoPage'
 import { ProfesoresPage } from './pages/ProfesoresPage'
 import { RecuperarPasswordPage } from './pages/RecuperarPasswordPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -135,6 +136,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <ProfesoresPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/profesores/nuevo"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <ProfesorNuevoPage />
               </ProfileGuard>
             }
           />

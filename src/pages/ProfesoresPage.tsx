@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Pagination, SearchInput, Spinner } from '../components/ui'
+import {
+  Alert,
+  Button,
+  Pagination,
+  SearchInput,
+  Spinner,
+} from '../components/ui'
 import { ApiError } from '../services/api'
 import { getProfesores, type ProfesoresQuery } from '../services/profesores'
 import type { Profesor } from '../models/profesor'
@@ -147,6 +153,12 @@ export function ProfesoresPage() {
         Buscá por nombre, DNI o especialidad y hacé click en un profesor para
         ver su detalle.
       </p>
+
+      <div className="profesor-detalle-toolbar">
+        <Button type="button" onClick={() => navigate('/profesores/nuevo')}>
+          Nuevo profesor
+        </Button>
+      </div>
 
       <div className="profesores-toolbar">
         <SearchInput
