@@ -2,10 +2,8 @@ import type { EstadoInscripcion, Inscripcion } from '../models/inscripcion'
 import type { ItemResponse, PaginatedResponse } from '../types/api'
 import { apiRequest, apiRequestConEstado, authHeaders } from './api'
 
+// De una inscripción solo se modifica el estado (contrato).
 export interface ActualizarInscripcionDTO {
-  alumnoId: number
-  claseId: number
-  fechaInscripcion: string
   estado: EstadoInscripcion
 }
 
@@ -54,6 +52,7 @@ export async function getInscripcion(
   return response.data
 }
 
+// PATCH /inscripciones/:id: cancelar libera el cupo y reactivar lo vuelve a ocupar.
 export async function actualizarInscripcion(
   id: string,
   datos: ActualizarInscripcionDTO,
@@ -62,9 +61,10 @@ export async function actualizarInscripcion(
   const response = await apiRequest<ItemResponse<Inscripcion>>(
     `/inscripciones/${encodeURIComponent(id)}`,
     {
-      method: 'PUT',
-      body: datos,
+      method: 'PATCH',
+      body: { estado: datos.estado },
       signal,
+      headers: authHeaders(),
     },
   )
 
