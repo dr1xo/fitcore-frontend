@@ -1,6 +1,6 @@
-import type { PaginatedResponse, ItemResponse } from '../types/api'
+import type { ItemResponse, PaginatedResponse } from '../types/api'
 import type { Cuota, CuotaEstado } from '../types/cuota'
-import { apiGet } from './api'
+import { apiGet, apiRequest } from './api'
 
 export interface CuotasQuery {
   page: number
@@ -8,6 +8,11 @@ export interface CuotasQuery {
   alumnoId: string // '' = todos
   periodo: string // AAAA-MM, '' = todos
   estado: '' | CuotaEstado
+}
+
+export interface ActualizarCuotaDTO {
+  monto: number
+  fechaVencimiento: string // AAAA-MM-DD
 }
 
 // GET /cuotas?page=1&limit=10&alumnoId=15&periodo=2026-11&estado=vencida
@@ -34,6 +39,19 @@ export async function getCuota(
   const response = await apiGet<ItemResponse<Cuota>>(
     `/cuotas/${encodeURIComponent(id)}`,
     signal,
+  )
+  return response.data
+}
+
+// PUT /cuotas/:id
+export async function updateCuota(
+  id: string,
+  datos: ActualizarCuotaDTO,
+  signal?: AbortSignal,
+): Promise<Cuota> {
+  const response = await apiRequest<ItemResponse<Cuota>>(
+    `/cuotas/${encodeURIComponent(id)}`,
+    { method: 'PUT', body: datos, signal },
   )
   return response.data
 }

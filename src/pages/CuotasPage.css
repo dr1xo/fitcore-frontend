@@ -16,3 +16,52 @@
 .cuotas-toolbar .field {
   min-width: 200px;
 }
+
+.cuota-form {
+  max-width: 720px;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius);
+}
+
+.cuota-form .alert {
+  margin-bottom: 16px;
+}
+
+.cuota-form__fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+.cuota-form__fieldset legend {
+  margin-bottom: 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cuota-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+
+.cuota-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .cuota-form {
+    padding: 16px;
+  }
+
+  .cuota-form__grid {
+    grid-template-columns: 1fr;
+  }
+}
