@@ -17,6 +17,9 @@ export interface UpdateHorarioDTO {
   horaInicio: string
   horaFin: string
 }
+export interface CreateHorarioDTO extends UpdateHorarioDTO {
+  claseId: number
+}
 
 export function getHorarios(
   query: HorariosQuery,
@@ -121,6 +124,26 @@ export function updateHorario(
 
   return apiRequest<Horario>(`/horarios/${id}`, {
     method: 'PUT',
+    body: datos,
+    signal,
+    headers: {
+      Authorization: `Bearer ${session.token}`,
+    },
+  })
+}
+
+export function createHorario(
+  datos: CreateHorarioDTO,
+  signal?: AbortSignal,
+): Promise<Horario> {
+  const session = loadSession()
+
+  if (!session) {
+    return Promise.reject(new ApiError('No hay sesión iniciada', 401))
+  }
+
+  return apiRequest<Horario>('/horarios', {
+    method: 'POST',
     body: datos,
     signal,
     headers: {
