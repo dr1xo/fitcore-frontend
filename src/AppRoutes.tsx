@@ -10,6 +10,7 @@ import { ClaseDetallePage } from './pages/ClaseDetallePage'
 import { ClaseNuevaPage } from './pages/ClaseNuevaPage'
 import { ClasesDisponiblesPage } from './pages/ClasesDisponiblesPage'
 import { ClasesPage } from './pages/ClasesPage'
+import { CuotaNuevaPage } from './pages/CuotaNuevaPage'
 import { CuotaDetallePage } from './pages/CuotaDetallePage'
 import { CuotasPage } from './pages/CuotasPage'
 import { HomePage } from './pages/HomePage'
@@ -105,6 +106,14 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <CuotasPage />
+              </ProfileGuard>
+            }
+          />
+          <Route
+            path="/gestion-cuotas/nueva"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <CuotaNuevaPage />
               </ProfileGuard>
             }
           />

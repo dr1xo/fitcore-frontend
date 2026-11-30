@@ -1,6 +1,6 @@
 import type { ItemResponse, PaginatedResponse } from '../types/api'
 import type { Cuota, CuotaEstado } from '../types/cuota'
-import { ApiError, apiGet, apiRequest } from './api'
+import { ApiError, apiGet, apiRequest, authHeaders } from './api'
 import { loadSession } from './session'
 
 export interface CuotasQuery {
@@ -12,6 +12,13 @@ export interface CuotasQuery {
 }
 
 export interface ActualizarCuotaDTO {
+  monto: number
+  fechaVencimiento: string // AAAA-MM-DD
+}
+
+export interface CrearCuotaDTO {
+  alumnoId: number
+  periodo: string // AAAA-MM
   monto: number
   fechaVencimiento: string // AAAA-MM-DD
 }
@@ -54,6 +61,20 @@ export async function updateCuota(
     `/cuotas/${encodeURIComponent(id)}`,
     { method: 'PUT', body: datos, signal },
   )
+  return response.data
+}
+
+// POST /cuotas
+export async function crearCuota(
+  datos: CrearCuotaDTO,
+  signal?: AbortSignal,
+): Promise<Cuota> {
+  const response = await apiRequest<ItemResponse<Cuota>>('/cuotas', {
+    method: 'POST',
+    body: datos,
+    signal,
+    headers: authHeaders(),
+  })
   return response.data
 }
 
