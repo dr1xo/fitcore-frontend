@@ -15,6 +15,7 @@ import { CuotasPage } from './pages/CuotasPage'
 import { HomePage } from './pages/HomePage'
 import { HorarioDetallePage } from './pages/HorarioDetallePage'
 import { HorariosPage } from './pages/HorariosPage'
+import { HorarioNuevoPage } from './pages/HorarioNuevoPage'
 import { InscripcionDetallePage } from './pages/InscripcionDetallePage'
 import { InscripcionesPage } from './pages/InscripcionesPage'
 import { LoginPage } from './pages/LoginPage'
@@ -129,6 +130,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <HorariosPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/horarios/nuevo"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <HorarioNuevoPage />
               </ProfileGuard>
             }
           />
