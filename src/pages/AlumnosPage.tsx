@@ -1,7 +1,9 @@
+import { ExportarAlumnosButton } from '../components/ExportarAlumnosButton'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
+  Button,
   Pagination,
   SearchInput,
   SelectField,
@@ -158,6 +160,12 @@ export function AlumnosPage() {
         Buscá por nombre, DNI o email y hacé click en un alumno para ver su
         detalle.
       </p>
+      <div className="alumnos-actions">
+        <ExportarAlumnosButton
+          query={query}
+          disabled={loading || Boolean(error)}
+        />
+      </div>
 
       <div className="alumnos-toolbar">
         <SearchInput
@@ -179,6 +187,12 @@ export function AlumnosPage() {
             })
           }
         />
+        <Button
+          type="button"
+          onClick={() => navigate('/gestion-alumnos/nuevo')}
+        >
+          Nuevo alumno
+        </Button>
       </div>
 
       {error ? (

@@ -24,7 +24,9 @@ export function Header({ menuOpen, onToggleMenu }: HeaderProps) {
         Fit<span>Core</span>
       </Link>
       <div className="header__session">
-        <span className="header__user">{usuario?.nombre}</span>
+        <Link to="/perfil" className="header__user" title="Mi perfil">
+          {usuario?.nombre}
+        </Link>
         <button type="button" className="header__logout" onClick={logout}>
           Cerrar sesión
         </button>

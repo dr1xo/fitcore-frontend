@@ -1,6 +1,6 @@
 import type { ItemResponse } from '../types/api'
 import type { Usuario } from '../models/usuario'
-import { ApiError, apiRequest } from './api'
+import { ApiError, apiRequest, authHeaders } from './api'
 
 // Respuesta de POST /auth/login y POST /auth/register (contrato de la API).
 export interface Session {
@@ -34,4 +34,51 @@ export function registerUser(
   password: string,
 ): Promise<Session> {
   return postSession('/auth/register', { nombre, email, password })
+}
+
+// POST /auth/forgot-password: ruta pública (sin token). Devuelve el mensaje de
+// confirmación del back, que es el mismo exista o no el email.
+export async function solicitarRecuperacion(email: string): Promise<string> {
+  try {
+    const response = await apiRequest<ItemResponse<{ mensaje: string }>>(
+      '/auth/forgot-password',
+      { method: 'POST', body: { email } },
+    )
+    return response.data.mensaje
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    throw new Error('No se pudo conectar con el servidor.')
+  }
+}
+
+// GET /auth/me: el usuario de la sesión, con el id de su perfil de alumno o profesor.
+export interface MiPerfil extends Usuario {
+  alumnoId?: number
+  profesorId?: number
+}
+
+export async function getMiPerfil(signal?: AbortSignal): Promise<MiPerfil> {
+  const response = await apiRequest<ItemResponse<MiPerfil>>('/auth/me', {
+    signal,
+    headers: authHeaders(),
+  })
+  return response.data
+}
+
+export interface ActualizarMiPerfilDTO {
+  nombre: string
+  email: string
+  password?: string // opcional: si no se manda, no cambia
+}
+
+// PUT /auth/me: el usuario de la sesión modifica sus propios datos.
+export async function actualizarMiPerfil(
+  datos: ActualizarMiPerfilDTO,
+): Promise<MiPerfil> {
+  const response = await apiRequest<ItemResponse<MiPerfil>>('/auth/me', {
+    method: 'PUT',
+    body: datos,
+    headers: authHeaders(),
+  })
+  return response.data
 }

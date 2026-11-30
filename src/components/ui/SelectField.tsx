@@ -4,6 +4,8 @@ import './form.css'
 export interface SelectOption {
   value: string
   label: string
+  // Opcional: la opción se ve pero no se puede elegir.
+  disabled?: boolean
 }
 
 interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
@@ -48,7 +50,11 @@ export function SelectField({
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+          >
             {option.label}
           </option>
         ))}

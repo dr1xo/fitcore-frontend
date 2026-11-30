@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Pagination, SelectField, Spinner } from '../components/ui'
+import {
+  Alert,
+  Button,
+  Pagination,
+  SelectField,
+  Spinner,
+} from '../components/ui'
 import { ApiError } from '../services/api'
 import {
   getHorarios,
@@ -11,6 +17,7 @@ import type { Clase } from '../models/clase'
 import type { Horario, DiaSemana } from '../models/horario'
 import type { PaginatedResponse } from '../types/api'
 import './HorariosPage.css'
+import { ExportarHorariosButton } from '../components/ExportarHorariosButton'
 
 const PAGE_SIZES = [5, 10, 20, 50]
 
@@ -205,6 +212,24 @@ export function HorariosPage() {
         Buscá por clase, día o profesor y hacé click en un horario para ver su
         detalle.
       </p>
+
+      <div className="horarios-toolbar">
+        <Button type="button" onClick={() => navigate('/horarios/nuevo')}>
+          Nuevo horario
+        </Button>
+      </div>
+
+      <ExportarHorariosButton
+        query={query}
+        clases={clases}
+        disabled={
+          loading ||
+          loadingClases ||
+          Boolean(error) ||
+          Boolean(errorClases) ||
+          horarios.length === 0
+        }
+      />
 
       <div className="horarios-toolbar">
         <SelectField

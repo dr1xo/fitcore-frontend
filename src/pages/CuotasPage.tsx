@@ -1,7 +1,10 @@
+import { ExportarCuotasButton } from '../components/ExportarCuotasButton'
 import { useEffect, useState, type KeyboardEvent } from 'react'
+import { CuotaEstadoBadge } from '../components/CuotaEstadoBadge'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
+  Button,
   FormField,
   Pagination,
   SelectField,
@@ -12,11 +15,7 @@ import { ApiError } from '../services/api'
 import { getAlumnos } from '../services/alumnos'
 import { getCuotas, type CuotasQuery } from '../services/cuotas'
 import type { PaginatedResponse } from '../types/api'
-import {
-  CUOTA_ESTADO_LABEL,
-  type Cuota,
-  type CuotaEstado,
-} from '../types/cuota'
+import type { Cuota, CuotaEstado } from '../types/cuota'
 import { formatDate, formatMoney, formatPeriodo } from '../utils/format'
 import './AlumnosPage.css'
 import './CuotasPage.css'
@@ -152,9 +151,7 @@ export function CuotasPage() {
         <td>{formatMoney(cuota.monto)}</td>
         <td>{formatDate(cuota.fechaVencimiento)}</td>
         <td>
-          <span className={`badge badge--${cuota.estado}`}>
-            {CUOTA_ESTADO_LABEL[cuota.estado]}
-          </span>
+          <CuotaEstadoBadge estado={cuota.estado} />
         </td>
       </tr>
     ))
@@ -167,6 +164,17 @@ export function CuotasPage() {
         Filtrá por alumno, período o estado y hacé click en una cuota para ver
         su detalle.
       </p>
+
+      <div className="cuotas-actions">
+        <Button onClick={() => navigate('/gestion-cuotas/nueva')}>
+          Nueva cuota
+        </Button>
+
+        <ExportarCuotasButton
+          query={query}
+          disabled={loading || Boolean(error)}
+        />
+      </div>
 
       <div className="alumnos-toolbar cuotas-toolbar">
         <SelectField

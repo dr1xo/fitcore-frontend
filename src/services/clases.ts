@@ -1,7 +1,7 @@
 import type { Clase, ClaseDetalle } from '../models/clase'
 import type { Horario } from '../models/horario'
 import type { ItemResponse, PaginatedResponse } from '../types/api'
-import { apiGet, apiRequest } from './api'
+import { apiRequest, authHeaders } from './api'
 
 export interface ClasesQuery {
   page: number
@@ -20,6 +20,10 @@ export interface ActualizarClaseDTO {
   tipo: string
   cupoMaximo: number
   profesorId: number
+}
+
+export interface CrearClaseDTO extends ActualizarClaseDTO {
+  horarios: Pick<Horario, 'diaSemana' | 'horaInicio' | 'horaFin'>[]
 }
 
 export function getClases(
@@ -59,19 +63,22 @@ export function getClases(
     params.set('order', query.order)
   }
 
-  return apiGet<PaginatedResponse<Clase>>(
-    `/clases?${params}`,
+  return apiRequest<PaginatedResponse<Clase>>(`/clases?${params}`, {
     signal,
-  )
+    headers: authHeaders(),
+  })
 }
 
 export async function getClase(
   id: string,
   signal?: AbortSignal,
 ): Promise<ClaseDetalle> {
-  const response = await apiGet<ItemResponse<ClaseDetalle>>(
+  const response = await apiRequest<ItemResponse<ClaseDetalle>>(
     `/clases/${encodeURIComponent(id)}`,
-    signal,
+    {
+      signal,
+      headers: authHeaders(),
+    },
   )
 
   return response.data
@@ -88,8 +95,23 @@ export async function actualizarClase(
       method: 'PUT',
       body: datos,
       signal,
+      headers: authHeaders(),
     },
   )
+
+  return response.data
+}
+
+export async function crearClase(
+  datos: CrearClaseDTO,
+  signal?: AbortSignal,
+): Promise<ClaseDetalle> {
+  const response = await apiRequest<ItemResponse<ClaseDetalle>>('/clases', {
+    method: 'POST',
+    body: datos,
+    signal,
+    headers: authHeaders(),
+  })
 
   return response.data
 }

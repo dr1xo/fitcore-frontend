@@ -1,0 +1,14 @@
+/* Cuota vencida: fila con fondo rojo suave y una marca a la izquierda */
+.cuota-row--vencida td {
+  background: var(--color-primary-soft);
+}
+
+.cuota-row--vencida td:first-child {
+  font-weight: 600;
+  box-shadow: inset 4px 0 0 var(--color-primary);
+}
+
+.cuota-row--vencida td:nth-child(3) {
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}

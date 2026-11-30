@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type SubmitEvent,
-} from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   Alert,
@@ -18,10 +13,7 @@ import {
   getInscripcion,
   type ActualizarInscripcionDTO,
 } from '../services/inscripciones'
-import type {
-  EstadoInscripcion,
-  Inscripcion,
-} from '../models/inscripcion'
+import type { EstadoInscripcion, Inscripcion } from '../models/inscripcion'
 import './InscripcionDetallePage.css'
 
 interface FormularioInscripcion {
@@ -36,9 +28,7 @@ const ESTADO_OPTIONS = [
   { value: 'cancelada', label: 'Cancelada' },
 ]
 
-function obtenerFormulario(
-  inscripcion: Inscripcion,
-): FormularioInscripcion {
+function obtenerFormulario(inscripcion: Inscripcion): FormularioInscripcion {
   return {
     alumnoId: String(inscripcion.alumno.id),
     claseId: String(inscripcion.clase.id),
@@ -64,18 +54,11 @@ export function InscripcionDetallePage() {
   if (!validId || id === undefined) {
     return (
       <section className="inscripcion-detalle">
-        <h1 className="page-title">
-          Detalle de la inscripción
-        </h1>
+        <h1 className="page-title">Detalle de la inscripción</h1>
 
-        <Alert type="error">
-          El ID de la inscripción no es válido.
-        </Alert>
+        <Alert type="error">El ID de la inscripción no es válido.</Alert>
 
-        <Link
-          className="inscripcion-detalle__link"
-          to="/"
-        >
+        <Link className="inscripcion-detalle__link" to="/">
           Volver al inicio
         </Link>
       </section>
@@ -87,27 +70,22 @@ export function InscripcionDetallePage() {
 }
 
 function DetalleInscripcion({ id }: { id: string }) {
-  const [inscripcion, setInscripcion] =
-    useState<Inscripcion | null>(null)
+  const [inscripcion, setInscripcion] = useState<Inscripcion | null>(null)
 
-  const [datos, setDatos] =
-    useState<FormularioInscripcion | null>(null)
+  const [datos, setDatos] = useState<FormularioInscripcion | null>(null)
 
   const [loading, setLoading] = useState(true)
   const [editando, setEditando] = useState(false)
   const [guardando, setGuardando] = useState(false)
 
-  const [errorCarga, setErrorCarga] =
-    useState<string | null>(null)
+  const [errorCarga, setErrorCarga] = useState<string | null>(null)
 
-  const [errorGuardado, setErrorGuardado] =
-    useState<string | null>(null)
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null)
 
   const [exito, setExito] = useState(false)
   const [retry, setRetry] = useState(0)
 
-  const controllerRef =
-    useRef<AbortController | null>(null)
+  const controllerRef = useRef<AbortController | null>(null)
 
   const guardandoRef = useRef(false)
 
@@ -144,9 +122,7 @@ function DetalleInscripcion({ id }: { id: string }) {
     campo: 'alumnoId' | 'claseId' | 'fechaInscripcion',
     valor: string,
   ) {
-    setDatos((actual) =>
-      actual ? { ...actual, [campo]: valor } : actual,
-    )
+    setDatos((actual) => (actual ? { ...actual, [campo]: valor } : actual))
 
     setErrorGuardado(null)
     setExito(false)
@@ -157,9 +133,7 @@ function DetalleInscripcion({ id }: { id: string }) {
       return
     }
 
-    setDatos((actual) =>
-      actual ? { ...actual, estado: valor } : actual,
-    )
+    setDatos((actual) => (actual ? { ...actual, estado: valor } : actual))
 
     setErrorGuardado(null)
     setExito(false)
@@ -183,9 +157,7 @@ function DetalleInscripcion({ id }: { id: string }) {
     setEditando(false)
   }
 
-  async function guardar(
-    event: SubmitEvent<HTMLFormElement>,
-  ) {
+  async function guardar(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const controller = controllerRef.current
@@ -207,30 +179,18 @@ function DetalleInscripcion({ id }: { id: string }) {
     const alumnoId = Number(datos.alumnoId)
     const claseId = Number(datos.claseId)
 
-    if (
-      !Number.isSafeInteger(alumnoId) ||
-      alumnoId < 1
-    ) {
-      setErrorGuardado(
-        'El ID del alumno debe ser un entero positivo.',
-      )
+    if (!Number.isSafeInteger(alumnoId) || alumnoId < 1) {
+      setErrorGuardado('El ID del alumno debe ser un entero positivo.')
       return
     }
 
-    if (
-      !Number.isSafeInteger(claseId) ||
-      claseId < 1
-    ) {
-      setErrorGuardado(
-        'El ID de la clase debe ser un entero positivo.',
-      )
+    if (!Number.isSafeInteger(claseId) || claseId < 1) {
+      setErrorGuardado('El ID de la clase debe ser un entero positivo.')
       return
     }
 
     if (!datos.fechaInscripcion) {
-      setErrorGuardado(
-        'La fecha de inscripción es obligatoria.',
-      )
+      setErrorGuardado('La fecha de inscripción es obligatoria.')
       return
     }
 
@@ -272,21 +232,16 @@ function DetalleInscripcion({ id }: { id: string }) {
 
   return (
     <section className="inscripcion-detalle">
-      <h1 className="page-title">
-        Detalle de la inscripción
-      </h1>
+      <h1 className="page-title">Detalle de la inscripción</h1>
 
       <p className="page-subtitle">
-        Consultá y editá el alumno, la clase, la fecha
-        y el estado de la inscripción.
+        Consultá y editá el alumno, la clase, la fecha y el estado de la
+        inscripción.
       </p>
 
       <div className="inscripcion-detalle__toolbar">
         {!guardando && (
-          <Link
-            className="inscripcion-detalle__link"
-            to="/"
-          >
+          <Link className="inscripcion-detalle__link" to="/">
             Volver al inicio
           </Link>
         )}
@@ -296,11 +251,7 @@ function DetalleInscripcion({ id }: { id: string }) {
         <div>
           <Alert type="error">{errorCarga}</Alert>
 
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={reintentar}
-          >
+          <Button type="button" variant="secondary" onClick={reintentar}>
             Reintentar
           </Button>
         </div>
@@ -313,19 +264,12 @@ function DetalleInscripcion({ id }: { id: string }) {
         datos && (
           <>
             {exito && (
-              <p
-                className="inscripcion-detalle__success"
-                role="status"
-              >
+              <p className="inscripcion-detalle__success" role="status">
                 Inscripción actualizada correctamente.
               </p>
             )}
 
-            {errorGuardado && (
-              <Alert type="error">
-                {errorGuardado}
-              </Alert>
-            )}
+            {errorGuardado && <Alert type="error">{errorGuardado}</Alert>}
 
             <form
               className="inscripcion-detalle__card"
@@ -338,9 +282,7 @@ function DetalleInscripcion({ id }: { id: string }) {
                 <span
                   className={`inscripcion-detalle__estado inscripcion-detalle__estado--${inscripcion.estado}`}
                 >
-                  {inscripcion.estado === 'activa'
-                    ? 'Activa'
-                    : 'Cancelada'}
+                  {inscripcion.estado === 'activa' ? 'Activa' : 'Cancelada'}
                 </span>
               </div>
 
@@ -368,10 +310,7 @@ function DetalleInscripcion({ id }: { id: string }) {
                     value={datos.alumnoId}
                     required
                     onChange={(event) =>
-                      cambiarCampo(
-                        'alumnoId',
-                        event.target.value,
-                      )
+                      cambiarCampo('alumnoId', event.target.value)
                     }
                   />
 
@@ -384,10 +323,7 @@ function DetalleInscripcion({ id }: { id: string }) {
                     value={datos.claseId}
                     required
                     onChange={(event) =>
-                      cambiarCampo(
-                        'claseId',
-                        event.target.value,
-                      )
+                      cambiarCampo('claseId', event.target.value)
                     }
                   />
 
@@ -398,10 +334,7 @@ function DetalleInscripcion({ id }: { id: string }) {
                     value={datos.fechaInscripcion}
                     required
                     onChange={(event) =>
-                      cambiarCampo(
-                        'fechaInscripcion',
-                        event.target.value,
-                      )
+                      cambiarCampo('fechaInscripcion', event.target.value)
                     }
                   />
 
@@ -411,9 +344,7 @@ function DetalleInscripcion({ id }: { id: string }) {
                     options={ESTADO_OPTIONS}
                     value={datos.estado}
                     required
-                    onChange={(event) =>
-                      cambiarEstado(event.target.value)
-                    }
+                    onChange={(event) => cambiarEstado(event.target.value)}
                   />
                 </div>
               </fieldset>
@@ -422,8 +353,7 @@ function DetalleInscripcion({ id }: { id: string }) {
                 <div>
                   <dt>Alumno guardado</dt>
                   <dd>
-                    {inscripcion.alumno.apellido},{' '}
-                    {inscripcion.alumno.nombre}
+                    {inscripcion.alumno.apellido}, {inscripcion.alumno.nombre}
                   </dd>
                 </div>
 
@@ -435,9 +365,8 @@ function DetalleInscripcion({ id }: { id: string }) {
 
               {editando && (
                 <p className="inscripcion-detalle__ayuda">
-                  El alumno y la clase deben existir.
-                  Activar una inscripción requiere un
-                  alumno activo y un lugar disponible.
+                  El alumno y la clase deben existir. Activar una inscripción
+                  requiere un alumno activo y un lugar disponible.
                 </p>
               )}
 
@@ -450,9 +379,7 @@ function DetalleInscripcion({ id }: { id: string }) {
                       loading={guardando}
                       disabled={guardando}
                     >
-                      {guardando
-                        ? 'Guardando...'
-                        : 'Guardar'}
+                      {guardando ? 'Guardando...' : 'Guardar'}
                     </Button>
 
                     <Button

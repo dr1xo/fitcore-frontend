@@ -25,10 +25,22 @@ export const APP_ROUTES: AppRoute[] = [
     profiles: ['alumno'],
   },
   {
+    path: '/mis-datos',
+    label: 'Mis datos',
+    description: 'Tus datos personales',
+    profiles: ['alumno'],
+  },
+  {
+    path: '/mis-cuotas',
+    label: 'Mis cuotas',
+    description: 'Estado de tus cuotas y tu historial de pagos',
+    profiles: ['alumno'],
+  },
+  {
     path: '/perfil',
     label: 'Mi perfil',
     description: 'Tus datos personales',
-    profiles: ['alumno', 'profesor'],
+    profiles: ['profesor'],
   },
   {
     path: '/mis-clases',
@@ -58,6 +70,18 @@ export const APP_ROUTES: AppRoute[] = [
     path: '/gestion-cuotas',
     label: 'Cuotas',
     description: 'Listado, búsqueda y detalle de cuotas',
+    profiles: ['administracion'],
+  },
+  {
+    path: '/pagos',
+    label: 'Pagos',
+    description: 'Historial de pagos ordenados por fecha',
+    profiles: ['alumno', 'administracion'],
+  },
+  {
+    path: '/inscripciones',
+    label: 'Inscripciones',
+    description: 'Listado, búsqueda y detalle de inscripciones',
     profiles: ['administracion'],
   },
   {

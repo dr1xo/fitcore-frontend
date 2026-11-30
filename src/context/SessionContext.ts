@@ -7,6 +7,8 @@ export interface SessionContextValue {
   login: (email: string, password: string) => Promise<void>
   register: (nombre: string, email: string, password: string) => Promise<void>
   logout: () => void
+  // Actualiza los datos guardados del usuario (por ejemplo, después de editar su perfil).
+  actualizarUsuario: (usuario: Usuario) => void
 }
 
 export const SessionContext = createContext<SessionContextValue | null>(null)

@@ -7,9 +7,7 @@ describe('Button', () => {
   it('renderiza el texto recibido como children', () => {
     render(<Button>Guardar</Button>)
 
-    expect(
-      screen.getByRole('button', { name: 'Guardar' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeInTheDocument()
   })
 
   it('ejecuta onClick al hacer clic', async () => {

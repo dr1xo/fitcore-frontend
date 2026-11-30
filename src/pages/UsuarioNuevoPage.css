@@ -1,0 +1,18 @@
+.usuario-form {
+  max-width: 560px;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.usuario-form .alert {
+  margin-bottom: 16px;
+}
+
+.usuario-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}

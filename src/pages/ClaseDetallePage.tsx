@@ -1,16 +1,6 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type SubmitEvent,
-} from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import {
-  Alert,
-  Button,
-  FormField,
-  Spinner,
-} from '../components/ui'
+import { Alert, Button, FormField, Spinner } from '../components/ui'
 import { ApiError } from '../services/api'
 import {
   actualizarClase,
@@ -76,9 +66,7 @@ export function ClaseDetallePage() {
       <section className="clases-page">
         <h1 className="page-title">Detalle de la clase</h1>
 
-        <Alert type="error">
-          El ID de la clase no es válido.
-        </Alert>
+        <Alert type="error">El ID de la clase no es válido.</Alert>
 
         <Link
           className="clases-action"
@@ -149,13 +137,8 @@ function DetalleClase({ id, administracion }: DetalleProps) {
     setRetry((value) => value + 1)
   }
 
-  function cambiarCampo(
-    campo: keyof FormularioClase,
-    valor: string,
-  ) {
-    setDatos((actual) =>
-      actual ? { ...actual, [campo]: valor } : actual,
-    )
+  function cambiarCampo(campo: keyof FormularioClase, valor: string) {
+    setDatos((actual) => (actual ? { ...actual, [campo]: valor } : actual))
     setErrorGuardado(null)
     setExito(false)
   }
@@ -208,13 +191,8 @@ function DetalleClase({ id, administracion }: DetalleProps) {
       return
     }
 
-    if (
-      !Number.isSafeInteger(cupoMaximo) ||
-      cupoMaximo < 1
-    ) {
-      setErrorGuardado(
-        'El cupo máximo debe ser un entero positivo.',
-      )
+    if (!Number.isSafeInteger(cupoMaximo) || cupoMaximo < 1) {
+      setErrorGuardado('El cupo máximo debe ser un entero positivo.')
       return
     }
 
@@ -225,13 +203,8 @@ function DetalleClase({ id, administracion }: DetalleProps) {
       return
     }
 
-    if (
-      !Number.isSafeInteger(profesorId) ||
-      profesorId < 1
-    ) {
-      setErrorGuardado(
-        'El ID del profesor debe ser un entero positivo.',
-      )
+    if (!Number.isSafeInteger(profesorId) || profesorId < 1) {
+      setErrorGuardado('El ID del profesor debe ser un entero positivo.')
       return
     }
 
@@ -246,11 +219,7 @@ function DetalleClase({ id, administracion }: DetalleProps) {
     setGuardando(true)
 
     try {
-      const response = await actualizarClase(
-        id,
-        payload,
-        controller.signal,
-      )
+      const response = await actualizarClase(id, payload, controller.signal)
 
       if (controller.signal.aborted) return
 
@@ -299,11 +268,7 @@ function DetalleClase({ id, administracion }: DetalleProps) {
 
       <div className="clases-detail-toolbar">
         {guardando ? (
-          <button
-            className="clases-action"
-            type="button"
-            disabled
-          >
+          <button className="clases-action" type="button" disabled>
             Guardando...
           </button>
         ) : (
@@ -317,11 +282,7 @@ function DetalleClase({ id, administracion }: DetalleProps) {
         <div role="status">
           <Alert type="error">{errorCarga}</Alert>
 
-          <button
-            className="clases-action"
-            type="button"
-            onClick={reintentar}
-          >
+          <button className="clases-action" type="button" onClick={reintentar}>
             Reintentar
           </button>
         </div>
@@ -333,15 +294,9 @@ function DetalleClase({ id, administracion }: DetalleProps) {
         clase &&
         datos && (
           <>
-            {exito && (
-              <p role="status">
-                Clase actualizada correctamente.
-              </p>
-            )}
+            {exito && <p role="status">Clase actualizada correctamente.</p>}
 
-            {errorGuardado && (
-              <Alert type="error">{errorGuardado}</Alert>
-            )}
+            {errorGuardado && <Alert type="error">{errorGuardado}</Alert>}
 
             <form className="clases-card" onSubmit={guardar}>
               <h2>{clase.nombre}</h2>
@@ -421,8 +376,7 @@ function DetalleClase({ id, administracion }: DetalleProps) {
                 <div>
                   <dt>Profesor actual</dt>
                   <dd>
-                    {clase.profesor.apellido},{' '}
-                    {clase.profesor.nombre}
+                    {clase.profesor.apellido}, {clase.profesor.nombre}
                   </dd>
                 </div>
 
@@ -439,8 +393,8 @@ function DetalleClase({ id, administracion }: DetalleProps) {
 
               {editando && (
                 <p>
-                  El profesor debe existir. El cupo máximo no puede
-                  ser menor que los cupos ocupados.
+                  El profesor debe existir. El cupo máximo no puede ser menor
+                  que los cupos ocupados.
                 </p>
               )}
 
@@ -490,10 +444,7 @@ function DetalleClase({ id, administracion }: DetalleProps) {
               )}
             </form>
 
-            <section
-              className="clases-card"
-              aria-labelledby="clase-horarios"
-            >
+            <section className="clases-card" aria-labelledby="clase-horarios">
               <h2 id="clase-horarios">Horarios</h2>
 
               {horarios.length === 0 ? (

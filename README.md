@@ -1,5 +1,20 @@
 # Fitcore (Frontend)
 
+## Usuarios de prueba
+
+El sistema cuenta con los siguientes usuarios de prueba para iniciar sesión con los distintos perfiles:
+
+| Perfil         | Email                          | Contraseña   |
+| -------------- | ------------------------------ | ------------ |
+| Administración | `admin@fitcore.com`            | `secreto123` |
+| Profesor       | `federico.martinez@gmail.com`  | `secreto123` |
+| Profesor       | `carolina.rodriguez@gmail.com` | `secreto123` |
+| Alumno         | `lucia.gomez88@gmail.com`      | `secreto123` |
+
+Son credenciales de demostración del prototipo.
+
+Para probar cada perfil, iniciar sesión con las credenciales correspondientes y verificar el rol en la sección de perfil. Cerrar sesión antes de ingresar con otro usuario.
+
 ## Componentes compartidos
 
 Los componentes reutilizables están en `src/components/ui` y se importan desde un único lugar:

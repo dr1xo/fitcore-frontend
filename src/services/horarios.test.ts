@@ -4,8 +4,10 @@ import {
   getClasesParaHorarios,
   getHorarioById,
   updateHorario,
+  createHorario,
   type HorariosQuery,
   type UpdateHorarioDTO,
+  type CreateHorarioDTO,
 } from './horarios'
 import type { Horario } from '../models/horario'
 import type { Clase } from '../models/clase'
@@ -442,5 +444,83 @@ describe('updateHorario', () => {
     vi.mocked(apiRequest).mockRejectedValue(error)
 
     await expect(updateHorario(1, datos)).rejects.toBe(error)
+  })
+})
+
+describe('createHorario', () => {
+  const datos: CreateHorarioDTO = {
+    claseId: 3,
+    diaSemana: 'martes',
+    horaInicio: '10:00',
+    horaFin: '11:00',
+  }
+
+  const horarioCreado: Horario = {
+    id: 31,
+    ...datos,
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks()
+
+    vi.mocked(loadSession).mockReturnValue({
+      token: 'token-prueba',
+    } as NonNullable<ReturnType<typeof loadSession>>)
+
+    vi.mocked(apiRequest).mockResolvedValue(horarioCreado)
+  })
+
+  it('crea un horario mediante POST', async () => {
+    const resultado = await createHorario(datos)
+
+    expect(apiRequest).toHaveBeenCalledWith(
+      '/horarios',
+      expect.objectContaining({
+        method: 'POST',
+        body: datos,
+        headers: {
+          Authorization: 'Bearer token-prueba',
+        },
+      }),
+    )
+
+    expect(resultado).toEqual(horarioCreado)
+  })
+
+  it('envía la señal de cancelación', async () => {
+    const controller = new AbortController()
+
+    await createHorario(datos, controller.signal)
+
+    expect(apiRequest).toHaveBeenCalledWith(
+      '/horarios',
+      expect.objectContaining({
+        signal: controller.signal,
+      }),
+    )
+  })
+
+  it('rechaza la creación si no existe una sesión', async () => {
+    vi.mocked(loadSession).mockReturnValue(null)
+
+    await expect(createHorario(datos)).rejects.toThrow('No hay sesión iniciada')
+
+    expect(apiRequest).not.toHaveBeenCalled()
+  })
+
+  it('propaga los errores de validación de la API', async () => {
+    const error = new ApiError('Horario inválido', 400)
+
+    vi.mocked(apiRequest).mockRejectedValue(error)
+
+    await expect(createHorario(datos)).rejects.toBe(error)
+  })
+
+  it('propaga el error de superposición de horarios', async () => {
+    const error = new ApiError('El horario se superpone con otro', 409)
+
+    vi.mocked(apiRequest).mockRejectedValue(error)
+
+    await expect(createHorario(datos)).rejects.toBe(error)
   })
 })
