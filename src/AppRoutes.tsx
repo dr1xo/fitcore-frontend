@@ -32,6 +32,7 @@ import { SectionPage } from './pages/SectionPage'
 import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
 import { UsuariosPage } from './pages/UsuariosPage'
 import { PagosPage } from './pages/PagosPage'
+import { PagoDetallePage } from './pages/PagoDetallePage'
 
 const CUSTOM_PATHS = [
   '/',
@@ -114,10 +115,7 @@ export function AppRoutes() {
             path="/pagos/:id"
             element={
               <ProfileGuard profiles={['administracion']}>
-                <SectionPage
-                  title="Detalle del pago"
-                  description="Información del pago seleccionado"
-                />
+                <PagoDetallePage />
               </ProfileGuard>
             }
           />

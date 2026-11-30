@@ -1,5 +1,5 @@
 import type { MedioPago, Pago } from '../models/pago'
-import type { PaginatedResponse } from '../types/api'
+import type { ItemResponse, PaginatedResponse } from '../types/api'
 import { apiRequest, authHeaders } from './api'
 
 export interface PagosQuery {
@@ -28,6 +28,27 @@ export async function getPagos(
 
   return apiRequest<PaginatedResponse<Pago>>(`/pagos?${params}`, {
     signal,
+    headers: authHeaders(),
+  })
+}
+
+// GET /pagos/:id
+export async function getPago(id: string, signal?: AbortSignal): Promise<Pago> {
+  const response = await apiRequest<ItemResponse<Pago>>(
+    `/pagos/${encodeURIComponent(id)}`,
+    {
+      signal,
+      headers: authHeaders(),
+    },
+  )
+
+  return response.data
+}
+
+// DELETE /pagos/:id (anula el pago y deja la cuota impaga nuevamente)
+export async function eliminarPago(id: number): Promise<void> {
+  await apiRequest<void>(`/pagos/${id}`, {
+    method: 'DELETE',
     headers: authHeaders(),
   })
 }
