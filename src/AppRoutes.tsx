@@ -119,7 +119,7 @@ export function AppRoutes() {
               </ProfileGuard>
             }
           />
-          
+
           <Route
             path="/cuotas/:id"
             element={

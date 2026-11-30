@@ -180,16 +180,12 @@ export function PagosPage() {
           }
         }}
       >
-        <td>
-          {`${pago.cuota.alumno.apellido}, ${pago.cuota.alumno.nombre}`}
-        </td>
+        <td>{`${pago.cuota.alumno.apellido}, ${pago.cuota.alumno.nombre}`}</td>
         <td>{formatPeriodo(pago.cuota.periodo)}</td>
         <td>{formatDate(pago.fechaPago)}</td>
         <td>{formatMoney(pago.monto)}</td>
         <td>
-          <span className="pago-medio">
-            {MEDIO_PAGO_LABEL[pago.medioPago]}
-          </span>
+          <span className="pago-medio">{MEDIO_PAGO_LABEL[pago.medioPago]}</span>
         </td>
         <td>{pago.registradoPor.nombre}</td>
       </tr>
