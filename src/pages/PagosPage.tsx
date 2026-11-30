@@ -217,7 +217,7 @@ export function PagosPage() {
     ))
   }
 
-return (
+  return (
     <section>
       <h1 className="page-title">{esAdmin ? 'Pagos' : 'Mis pagos'}</h1>
       <p className="page-subtitle">

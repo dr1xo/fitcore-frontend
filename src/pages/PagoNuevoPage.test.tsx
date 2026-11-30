@@ -183,7 +183,9 @@ describe('PagoNuevoPage', () => {
       await screen.findByText(/El pago #93 se registró correctamente/),
     ).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Ver detalle del pago' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Ver detalle del pago' }),
+    )
     expect(
       screen.getByRole('heading', { name: 'Detalle del pago 93' }),
     ).toBeInTheDocument()
@@ -239,7 +241,9 @@ describe('PagoNuevoPage', () => {
     renderPage()
 
     expect(
-      await screen.findByText('No hay cuotas pendientes o vencidas para cobrar.'),
+      await screen.findByText(
+        'No hay cuotas pendientes o vencidas para cobrar.',
+      ),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Registrar pago' }),

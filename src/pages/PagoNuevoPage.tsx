@@ -11,7 +11,11 @@ import type { MedioPago, Pago } from '../models/pago'
 import { ApiError } from '../services/api'
 import { getCuotas } from '../services/cuotas'
 import { crearPago, type CrearPagoDTO } from '../services/pagos'
-import { CUOTA_ESTADO_LABEL, type Cuota, type CuotaEstado } from '../types/cuota'
+import {
+  CUOTA_ESTADO_LABEL,
+  type Cuota,
+  type CuotaEstado,
+} from '../types/cuota'
 import { formatDate, formatMoney, formatPeriodo } from '../utils/format'
 import './PagosPage.css'
 
@@ -189,7 +193,10 @@ export function PagoNuevoPage() {
     setErrorGuardado(null)
   }
 
-  function cambiarCampo(campo: Exclude<keyof Valores, 'cuotaId'>, valor: string) {
+  function cambiarCampo(
+    campo: Exclude<keyof Valores, 'cuotaId'>,
+    valor: string,
+  ) {
     setValores((actuales) => ({ ...actuales, [campo]: valor }))
     setErrores((actuales) => ({ ...actuales, [campo]: undefined }))
     setErrorGuardado(null)
@@ -229,7 +236,10 @@ export function PagoNuevoPage() {
       if (controller.signal.aborted) return
 
       setErrorGuardado(
-        mensajeError(error, 'No se pudo registrar el pago. Intentá nuevamente.'),
+        mensajeError(
+          error,
+          'No se pudo registrar el pago. Intentá nuevamente.',
+        ),
       )
     } finally {
       if (!controller.signal.aborted) {
