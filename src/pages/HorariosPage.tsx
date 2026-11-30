@@ -17,6 +17,7 @@ import type { Clase } from '../models/clase'
 import type { Horario, DiaSemana } from '../models/horario'
 import type { PaginatedResponse } from '../types/api'
 import './HorariosPage.css'
+import { ExportarHorariosButton } from '../components/ExportarHorariosButton'
 
 const PAGE_SIZES = [5, 10, 20, 50]
 
@@ -217,6 +218,18 @@ export function HorariosPage() {
           Nuevo horario
         </Button>
       </div>
+
+      <ExportarHorariosButton
+        query={query}
+        clases={clases}
+        disabled={
+          loading ||
+          loadingClases ||
+          Boolean(error) ||
+          Boolean(errorClases) ||
+          horarios.length === 0
+        }
+      />
 
       <div className="horarios-toolbar">
         <SelectField
