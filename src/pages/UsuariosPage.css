@@ -1,3 +1,7 @@
+.usuarios-actions {
+  margin-bottom: 1rem;
+}
+
 .usuarios-toolbar {
   display: flex;
   flex-wrap: wrap;

@@ -31,6 +31,7 @@ import { RecuperarPasswordPage } from './pages/RecuperarPasswordPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SectionPage } from './pages/SectionPage'
 import { UsuarioDetallePage } from './pages/UsuarioDetallePage'
+import { UsuarioNuevoPage } from './pages/UsuarioNuevoPage'
 import { UsuariosPage } from './pages/UsuariosPage'
 import { PagosPage } from './pages/PagosPage'
 import { PagoDetallePage } from './pages/PagoDetallePage'
@@ -271,6 +272,15 @@ export function AppRoutes() {
             element={
               <ProfileGuard profiles={['administracion']}>
                 <UsuariosPage />
+              </ProfileGuard>
+            }
+          />
+
+          <Route
+            path="/usuarios/nuevo"
+            element={
+              <ProfileGuard profiles={['administracion']}>
+                <UsuarioNuevoPage />
               </ProfileGuard>
             }
           />

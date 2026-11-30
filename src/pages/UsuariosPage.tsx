@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
+  Button,
   Pagination,
   SearchInput,
   SelectField,
@@ -154,6 +155,12 @@ export function UsuariosPage() {
         Buscá por nombre, email o perfil y hacé click en un usuario para ver su
         detalle.
       </p>
+
+      <div className="usuarios-actions">
+        <Button onClick={() => navigate('/usuarios/nuevo')}>
+          Nuevo usuario
+        </Button>
+      </div>
 
       <div className="usuarios-toolbar">
         <SearchInput
