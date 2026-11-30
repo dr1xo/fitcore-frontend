@@ -226,6 +226,14 @@ export function PagosPage() {
           : 'Consultá tu historial de pagos ordenado por fecha y hacé click en un registro para ver su detalle.'}
       </p>
 
+      {esAdmin && (
+        <div className="pagos-actions">
+          <Button onClick={() => navigate('/pagos/nuevo')}>
+            Registrar pago
+          </Button>
+        </div>
+      )}
+
       <div className="pagos-toolbar">
         {esAdmin && (
           <SelectField
